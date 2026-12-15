@@ -1,11 +1,11 @@
-HAVYCO KARAOKE V7.0 — Buscador integrado de YouTube
-Basado en V6.0. Conserva la interfaz, los ejercicios originales y los rankings
-locales de la V6. La búsqueda es una función nueva.
+HAVYCO KARAOKE V8.0 — Buscador y proyección independiente
+Basado en V7.0. Conserva la interfaz, los ejercicios originales, la búsqueda
+y los rankings locales. Añade proyección independiente al Mac.
 
 PUBLICACIÓN
 1. Descomprime el ZIP y copia todos sus archivos a la carpeta raíz del proyecto
-   de GitHub Pages. Reemplaza index.html y sw.js; agrega youtube-v7.js.
-   Puedes retirar youtube-v6.js si ya no es necesario.
+   de GitHub Pages. Reemplaza index.html y sw.js; agrega youtube-v8.js, projection-v8.js,
+   pantalla.html y pantalla-v8.js. Puedes conservar los JS anteriores.
 2. Publica los cambios en GitHub Pages. Abre la página con HTTPS y actualízala.
    Si la versión anterior persiste, cierra y vuelve a abrir la PWA o recarga.
 
@@ -42,3 +42,60 @@ VALIDACIÓN
 Código JavaScript comprobado y flujo búsqueda/selección/carga probado con
 respuestas simuladas. La conexión real requiere una clave válida y una prueba
 en el sitio HTTPS publicado; no se verificó con una clave real.
+
+=============================================================
+HAVYCO KARAOKE V8.0 — PANTALLA INDEPENDIENTE (MAC)
+=============================================================
+La V8 conserva el modo normal y la búsqueda de V7 (misma configuración
+local de clave API y mismos rankings). Agrega una pantalla de karaoke
+independiente que recibe órdenes y puntuaciones del teléfono.
+
+INSTALACIÓN
+Descomprime el ZIP en el repositorio HAVYCO-KARAOKE (con Git limpio).
+Publica index.html, youtube-v8.js, projection-v8.js, pantalla.html,
+pantalla-v8.js, sw.js y LEEME.txt. Los iconos y el manifiesto no cambian.
+Actualiza ambos navegadores después de que GitHub Pages termine.
+
+VINCULACIÓN EN LA MISMA RED WI-FI (sin servicio de señalización)
+1. En el Mac abre https://havyco.github.io/HAVYCO-KARAOKE/pantalla.html
+   y pulsa Generar código del Mac.
+2. En el teléfono abre el karaoke habitual:
+   https://havyco.github.io/HAVYCO-KARAOKE/
+   > Karaoke con YouTube > Conectar con el Mac.
+3. Copia el código del Mac al teléfono y pega en Código del Mac.
+4. En el teléfono pulsa Generar respuesta. Copia esta respuesta al Mac.
+5. En el Mac pega la respuesta y pulsa Vincular teléfono.
+   Puedes usar el portapapeles universal de Apple si está configurado,
+   o un mensaje privado. No compartas los códigos de conexión en público.
+6. Busca una canción en el teléfono y selecciónala. En el Mac aparecerá
+   el reproductor oficial de YouTube. Pulsa reproducir en el Mac si el
+   navegador bloquea el inicio desde el control remoto.
+7. Después de los anuncios, activa el micrófono en el teléfono.
+   La puntuación orientativa y las estrellas aparecen en el Mac.
+   Mantén el teléfono desbloqueado y la aplicación visible mientras cantas.
+8. Pulsa Finalizar actuación en el teléfono. El ranking se guarda en
+   el navegador del teléfono; la pantalla del Mac muestra el resultado.
+9. Usa pantalla completa en el Mac. Si conectas un televisor o proyector
+   por HDMI, proyecta esta ventana. Para desconectar, usa el botón del Mac
+   o vuelve a abrir la sección Conectar con el Mac en el teléfono.
+
+LIMITACIONES Y SOLUCIÓN DE PROBLEMAS
+- Intercambio manual de dos códigos por sesión, sin QR ni servidor externo.
+- WebRTC directos en la red local; redes de invitados, aislamiento de
+  dispositivos, VPN, permisos de red o algunos navegadores pueden impedir
+  el enlace. Usa la misma red Wi-Fi privada, permite acceso a red local
+  si aparece el aviso y vuelve a generar ambos códigos. No existe conexión
+  remota garantizada por Internet sin infraestructura adicional.
+- Se envían identificador/título de video, nombre, órdenes de reproducción
+  y cifras de puntuación, no el audio de micrófono ni la clave API.
+- YouTube se reproduce en el Mac y requiere Internet; sus anuncios,
+  controles, permisos de reproducción e inserción siguen vigentes.
+  Si tienes Premium, inicia sesión en YouTube en el navegador del Mac.
+- La pista que suena por altavoces del Mac puede contaminar el micrófono
+  del teléfono. Usa auriculares o un micrófono cercano a tu voz. El
+  resultado no mide afinación ni ritmo respecto a la canción original.
+- El modo normal de V7 sigue disponible sin conectar pantalla externa.
+- Para volver a V7, utiliza el ZIP anterior o revierte el commit de V8.
+- Pruebas automatizadas simuladas: código/estado de vinculación, búsqueda,
+  selección remota, carga, play/pause, intercambio de reloj/puntuación
+  y desconexión. Falta prueba real con dos dispositivos y YouTube.

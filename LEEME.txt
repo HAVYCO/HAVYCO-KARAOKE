@@ -1,4 +1,44 @@
-HAVYCO KARAOKE V6.0 — YouTube Night Edition
-Publicar en GitHub Pages con HTTPS. Abrir en Safari o Chrome.
-Busca un vídeo de karaoke en YouTube, copia su enlace y pégalo en el escenario integrado. Carga, reproduce y activa el micrófono después de los anuncios. Usa auriculares. Finaliza para guardar el puntaje orientativo.
-El modo fiesta no mide afinación ni ritmo respecto a la canción. Los ejercicios originales y sus referencias conservan su sistema de puntuación. YouTube requiere Internet y permite solo vídeos insertables.
+HAVYCO KARAOKE V7.0 — Buscador integrado de YouTube
+Basado en V6.0. Conserva la interfaz, los ejercicios originales y los rankings
+locales de la V6. La búsqueda es una función nueva.
+
+PUBLICACIÓN
+1. Descomprime el ZIP y copia todos sus archivos a la carpeta raíz del proyecto
+   de GitHub Pages. Reemplaza index.html y sw.js; agrega youtube-v7.js.
+   Puedes retirar youtube-v6.js si ya no es necesario.
+2. Publica los cambios en GitHub Pages. Abre la página con HTTPS y actualízala.
+   Si la versión anterior persiste, cierra y vuelve a abrir la PWA o recarga.
+
+CONFIGURACIÓN (una vez por navegador)
+1. Entra en https://console.cloud.google.com/ con tu cuenta de Google.
+2. Crea o selecciona un proyecto y habilita YouTube Data API v3:
+   https://console.cloud.google.com/apis/library/youtube.googleapis.com
+3. En API y servicios > Credenciales > Crear credenciales > Clave de API,
+   genera una clave.
+4. Restringe la clave a YouTube Data API v3 y a tu sitio web (restricción de
+   aplicaciones: sitios web; usa el origen HTTPS real de tu GitHub Pages).
+   No publiques la clave en GitHub ni la compartas por mensajes.
+5. Abre HAVYCO Karaoke > Karaoke con YouTube > Configurar búsqueda de YouTube.
+   Pega la clave y pulsa Guardar. Se guarda localmente en ese navegador;
+   en una PWA o un navegador distinto puede ser necesario configurarla otra vez.
+   La clave de navegador no es secreta frente a quien controla ese dispositivo;
+   las restricciones de API y dominio protegen su uso. Se puede eliminar.
+
+USO
+Escribe artista y canción. Pulsa Buscar karaoke o Enter y selecciona el vídeo.
+Aparecerá en el reproductor integrado; pulsa reproducir si no comienza.
+Cuando terminen los anuncios, activa el micrófono. Finaliza para guardar el
+resultado orientativo. Usa auriculares. Si un vídeo no permite inserción,
+elige otro. Requiere Internet. La API tiene una cuota de búsquedas diaria:
+https://developers.google.com/youtube/data/getting-started
+La opción de cargar un enlace manual queda como alternativa.
+
+PUNTUACIÓN
+El modo fiesta mide presencia y claridad tonal, no compara afinación ni ritmo
+con la canción de YouTube; los ejercicios originales con referencia conservan
+su evaluación musical. No se graba ni se envía el audio del micrófono.
+
+VALIDACIÓN
+Código JavaScript comprobado y flujo búsqueda/selección/carga probado con
+respuestas simuladas. La conexión real requiere una clave válida y una prueba
+en el sitio HTTPS publicado; no se verificó con una clave real.

@@ -1,0 +1,5 @@
+HAVYCO KARAOKE SCORE V5 — PWA
+Publicar todos los archivos de esta carpeta juntos en un alojamiento estático HTTPS (por ejemplo GitHub Pages). El punto de entrada es index.html. No abrir el HTML en la vista previa de ChatGPT o Archivos.
+En iPhone: abrir la URL HTTPS en Safari, pulsar Compartir > Añadir a pantalla de inicio > Abrir como app web (si aparece) > Añadir. Permitir micrófono al iniciar una práctica.
+En Mac: en Terminal, entrar a la carpeta extraída y ejecutar python3 -m http.server 8000; abrir http://localhost:8000 en Chrome o Safari.
+La caché local se instala tras la primera carga completa. YouTube requiere Internet. Las canciones comerciales son títulos y requieren referencias de notas para puntuar; no se incluyen pistas comerciales.

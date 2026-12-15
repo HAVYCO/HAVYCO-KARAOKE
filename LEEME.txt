@@ -1,101 +1,61 @@
-HAVYCO KARAOKE V8.0 — Buscador y proyección independiente
-Basado en V7.0. Conserva la interfaz, los ejercicios originales, la búsqueda
-y los rankings locales. Añade proyección independiente al Mac.
+HAVYCO KARAOKE V8.1 — Proyección independiente con código corto
+============================================================
+Mantiene la V7/V8 en GitHub Pages: buscador de YouTube, reproductor local,
+micrófono, ejercicios y rankings. Sustituye la conexión WebRTC directa
+de V8 (que fallaba en algunos equipos) por un servicio HTTPS de conexión.
 
-PUBLICACIÓN
-1. Descomprime el ZIP y copia todos sus archivos a la carpeta raíz del proyecto
-   de GitHub Pages. Reemplaza index.html y sw.js; agrega youtube-v8.js, projection-v8.js,
-   pantalla.html y pantalla-v8.js. Puedes conservar los JS anteriores.
-2. Publica los cambios en GitHub Pages. Abre la página con HTTPS y actualízala.
-   Si la versión anterior persiste, cierra y vuelve a abrir la PWA o recarga.
+Parte 1. Actualizar el repositorio
+1. Comprueba git status --short.
+2. Descomprime el ZIP en HAVYCO-KARAOKE.
+3. Publica los archivos del ZIP en GitHub sin incluir claves API.
+   Archivos nuevos principales: server.js, package.json, railway.json,
+   youtube-v81.js, projection-v81.js, pantalla-v81.js.
+   No es necesario borrar versiones anteriores.
 
-CONFIGURACIÓN (una vez por navegador)
-1. Entra en https://console.cloud.google.com/ con tu cuenta de Google.
-2. Crea o selecciona un proyecto y habilita YouTube Data API v3:
-   https://console.cloud.google.com/apis/library/youtube.googleapis.com
-3. En API y servicios > Credenciales > Crear credenciales > Clave de API,
-   genera una clave.
-4. Restringe la clave a YouTube Data API v3 y a tu sitio web (restricción de
-   aplicaciones: sitios web; usa el origen HTTPS real de tu GitHub Pages).
-   No publiques la clave en GitHub ni la compartas por mensajes.
-5. Abre HAVYCO Karaoke > Karaoke con YouTube > Configurar búsqueda de YouTube.
-   Pega la clave y pulsa Guardar. Se guarda localmente en ese navegador;
-   en una PWA o un navegador distinto puede ser necesario configurarla otra vez.
-   La clave de navegador no es secreta frente a quien controla ese dispositivo;
-   las restricciones de API y dominio protegen su uso. Se puede eliminar.
+Parte 2. Desplegar el servicio
+1. Crea un PROYECTO NUEVO en Railway llamado HAVYCO-KARAOKE-RELAY.
+   No modifiques SIGE ni otros servicios.
+2. Agrega un servicio dinámico desde el repositorio HAVYCO/HAVYCO-KARAOKE
+   (rama main, raíz del repositorio). El proyecto incluye package.json y
+   railway.json con npm start y endpoint /health.
+3. En Settings > Networking > Public Networking genera el dominio HTTPS.
+4. Abre https://TU-DOMINIO/health. Debe responder:
+   {"ok":true,"version":"8.1.0"}
+   Un servicio dinámico puede generar consumo/cargos en Railway. Revisa
+   tu plan y presupuesto antes de crearlo. No hace falta base de datos.
 
-USO
-Escribe artista y canción. Pulsa Buscar karaoke o Enter y selecciona el vídeo.
-Aparecerá en el reproductor integrado; pulsa reproducir si no comienza.
-Cuando terminen los anuncios, activa el micrófono. Finaliza para guardar el
-resultado orientativo. Usa auriculares. Si un vídeo no permite inserción,
-elige otro. Requiere Internet. La API tiene una cuota de búsquedas diaria:
-https://developers.google.com/youtube/data/getting-started
-La opción de cargar un enlace manual queda como alternativa.
+Parte 3. Conectar
+1. Mac: abre https://TU-DOMINIO/pantalla.html y genera un código de
+   8 caracteres. El dominio del servicio aparece automáticamente.
+2. iPhone: abre https://havyco.github.io/HAVYCO-KARAOKE/ en Safari,
+   actualiza a V8.1 y abre Conectar con el Mac. Ingresa el mismo dominio
+   HTTPS del servicio (queda guardado en ese navegador) y el código.
+3. Pulsa Vincular teléfono. Alternativa: pulsa Copiar enlace para el
+   teléfono en el Mac, abre ese enlace en tu iPhone y confirma Vincular.
+   El enlace incluye la dirección y el código en el fragmento.
+4. Busca y selecciona una canción desde el teléfono. El video se reproduce
+   en el Mac. Si el navegador bloquea inicio remoto, pulsa Play en el Mac.
+5. Después de los anuncios, activa el micrófono en el teléfono. El Mac
+   recibe el puntaje orientativo. Usa Pantalla completa y conecta un
+   proyector o TV por HDMI si deseas.
 
-PUNTUACIÓN
-El modo fiesta mide presencia y claridad tonal, no compara afinación ni ritmo
-con la canción de YouTube; los ejercicios originales con referencia conservan
-su evaluación musical. No se graba ni se envía el audio del micrófono.
-
-VALIDACIÓN
-Código JavaScript comprobado y flujo búsqueda/selección/carga probado con
-respuestas simuladas. La conexión real requiere una clave válida y una prueba
-en el sitio HTTPS publicado; no se verificó con una clave real.
-
-=============================================================
-HAVYCO KARAOKE V8.0 — PANTALLA INDEPENDIENTE (MAC)
-=============================================================
-La V8 conserva el modo normal y la búsqueda de V7 (misma configuración
-local de clave API y mismos rankings). Agrega una pantalla de karaoke
-independiente que recibe órdenes y puntuaciones del teléfono.
-
-INSTALACIÓN
-Descomprime el ZIP en el repositorio HAVYCO-KARAOKE (con Git limpio).
-Publica index.html, youtube-v8.js, projection-v8.js, pantalla.html,
-pantalla-v8.js, sw.js y LEEME.txt. Los iconos y el manifiesto no cambian.
-Actualiza ambos navegadores después de que GitHub Pages termine.
-
-VINCULACIÓN EN LA MISMA RED WI-FI (sin servicio de señalización)
-1. En el Mac abre https://havyco.github.io/HAVYCO-KARAOKE/pantalla.html
-   y pulsa Generar código del Mac.
-2. En el teléfono abre el karaoke habitual:
-   https://havyco.github.io/HAVYCO-KARAOKE/
-   > Karaoke con YouTube > Conectar con el Mac.
-3. Copia el código del Mac al teléfono y pega en Código del Mac.
-4. En el teléfono pulsa Generar respuesta. Copia esta respuesta al Mac.
-5. En el Mac pega la respuesta y pulsa Vincular teléfono.
-   Puedes usar el portapapeles universal de Apple si está configurado,
-   o un mensaje privado. No compartas los códigos de conexión en público.
-6. Busca una canción en el teléfono y selecciónala. En el Mac aparecerá
-   el reproductor oficial de YouTube. Pulsa reproducir en el Mac si el
-   navegador bloquea el inicio desde el control remoto.
-7. Después de los anuncios, activa el micrófono en el teléfono.
-   La puntuación orientativa y las estrellas aparecen en el Mac.
-   Mantén el teléfono desbloqueado y la aplicación visible mientras cantas.
-8. Pulsa Finalizar actuación en el teléfono. El ranking se guarda en
-   el navegador del teléfono; la pantalla del Mac muestra el resultado.
-9. Usa pantalla completa en el Mac. Si conectas un televisor o proyector
-   por HDMI, proyecta esta ventana. Para desconectar, usa el botón del Mac
-   o vuelve a abrir la sección Conectar con el Mac en el teléfono.
-
-LIMITACIONES Y SOLUCIÓN DE PROBLEMAS
-- Intercambio manual de dos códigos por sesión, sin QR ni servidor externo.
-- WebRTC directos en la red local; redes de invitados, aislamiento de
-  dispositivos, VPN, permisos de red o algunos navegadores pueden impedir
-  el enlace. Usa la misma red Wi-Fi privada, permite acceso a red local
-  si aparece el aviso y vuelve a generar ambos códigos. No existe conexión
-  remota garantizada por Internet sin infraestructura adicional.
-- Se envían identificador/título de video, nombre, órdenes de reproducción
-  y cifras de puntuación, no el audio de micrófono ni la clave API.
-- YouTube se reproduce en el Mac y requiere Internet; sus anuncios,
-  controles, permisos de reproducción e inserción siguen vigentes.
-  Si tienes Premium, inicia sesión en YouTube en el navegador del Mac.
-- La pista que suena por altavoces del Mac puede contaminar el micrófono
-  del teléfono. Usa auriculares o un micrófono cercano a tu voz. El
-  resultado no mide afinación ni ritmo respecto a la canción original.
-- El modo normal de V7 sigue disponible sin conectar pantalla externa.
-- Para volver a V7, utiliza el ZIP anterior o revierte el commit de V8.
-- Pruebas automatizadas simuladas: código/estado de vinculación, búsqueda,
-  selección remota, carga, play/pause, intercambio de reloj/puntuación
-  y desconexión. Falta prueba real con dos dispositivos y YouTube.
+Notas
+- Usa GitHub Pages en el teléfono para conservar clave API y ranking
+  locales. Si accedes por otro dominio, tendrás almacenamiento separado.
+- La API de YouTube solo permite buscar; no permite eliminar anuncios.
+  YouTube Premium debe reconocerse en el navegador del Mac.
+- El servicio guarda sesiones y mensajes temporalmente en memoria, no
+  almacena audio, videos, claves API ni historial persistente. Recibe
+  nombre, segundo de reproducción, ID/título del video y puntuación.
+  Usa solo tu dominio HTTPS, no compartas públicamente el código.
+- La sesión se cierra al desconectar, vence tras inactividad, y se pierde
+  al reiniciar el servidor. Genera un código nuevo si se interrumpe.
+- Ambos equipos necesitan Internet; ya no dependen de que WebRTC conecte
+  dentro de la misma red Wi-Fi. Mantén la aplicación visible mientras cantas.
+- El sonido del Mac puede afectar la detección del micrófono del teléfono;
+  usa auriculares o un micrófono cercano. El resultado no es una medida
+  de afinación contra la melodía de YouTube.
+- Pruebas locales REALES HTTP de generación, vinculación, mensajes,
+  puntuación, reloj, cierre y rechazo de una segunda vinculación:
+  correctas. Pruebas simuladas del reproductor y las pantallas: correctas.
+  Falta desplegar Railway y probar iPhone/Mac y YouTube reales.

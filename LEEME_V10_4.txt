@@ -1,0 +1,61 @@
+HAVYCO KARAOKE V10.4 — ESCENARIO DE LETRAS XL Y PUNTAJE EN VIVO
+Actualización incremental sobre V10.3. Conserva las salas QR, YouTube, catálogo Apple,
+historial, configuración y sonido. No borra los datos locales ni las versiones anteriores.
+
+INSTALACIÓN EN MAC
+1. Cierra el servidor anterior con Ctrl+C EN SU TERMINAL.
+2. Descomprime la actualización en la carpeta HAVYCO-KARAOKE.
+3. Ejecuta:
+   node --check server.js
+   node --check pantalla-v104.js
+   node --check youtube-v104.js
+   node --check apple-capture-v104.js
+   node --check projection-v104.js
+   node --check score-clock-v104.js
+   node TEST_RELAY_V10_4.cjs
+   node TEST_STAGE_V10_4.cjs
+4. Confirma los PASS. Publica los archivos modificados en GitHub y espera Railway.
+5. Arranca HAVYCO_APPLE_MUSIC=1 PORT=8787 npm start.
+6. Abre http://127.0.0.1:8787/pantalla.html?v=104 en Chrome.
+   Si aparece una pantalla antigua, recarga con Cmd+Shift+R.
+7. Vincula el teléfono con el QR que usa HTTPS de Railway. Si el teléfono muestra
+   V10.3, recarga después del despliegue o abre el enlace QR en una pestaña nueva.
+
+PRUEBA APPLE MUSIC
+- Elige Apple Music en el iPhone, busca, escribe el participante, envía la canción.
+- Si Música abre el resultado sin empezar, pulsa reproducir en la app oficial.
+  Pulsa Leer canción actual si la pantalla no ha detectado la canción.
+- Activa Letras en Música. En HAVYCO, pulsa Compartir ventana Música y elige
+  exclusivamente la ventana de Música en el selector del sistema. Autoriza.
+- El modo Letras grandes (derecha) es predeterminado. Ajusta:
+  Ancho de letras (25% inicial): disminuye si ves la lista de canciones; aumenta
+  si se cortan horizontalmente las letras.
+  Zoom (1.7x): disminuye si las líneas no caben; aumenta para agrandarlas.
+  Posición vertical: ajusta qué zona de las letras ocupa el escenario.
+  Selecciona Ventana completa para recuperar la vista original.
+- En la tarjeta de puntuación del Mac, comprueba el nombre y pulsa Iniciar puntuación.
+  Permite el micrófono de Chrome/macOS si es necesario.
+  También se puede solicitar desde el iPhone enlazado. Si el navegador exige una
+  acción local, el marcador indica claramente que debes pulsar el botón en el Mac.
+- El medidor indica entrada incluso con música en pausa; solo se puntúa durante
+  reproducción y con estado de Música actualizado. Verde: voz tonal detectada.
+  Si hay nivel pero no se detecta voz, canta cerca del micrófono y baja el volumen
+  del acompañamiento. Usa Configuración y prueba de micrófono para elegir entrada.
+- Canta y observa el número. Pulsa Finalizar y guardar para registrar la actuación.
+  Debe haber al menos 5 s de reproducción muestreada y 2 s de señal tonal clara.
+  Si Música pasa de pista o se detiene tras cambiar la canción detectada, HAVYCO
+  finaliza la actuación anterior si tiene evidencia válida. Puedes cancelarla antes.
+- La captura de la ventana es local, sin sonido capturado, sin grabación ni subida.
+  No se obtiene una pista vocal aislada ni se copia la letra. La puntuación es
+  recreativa: mide estabilidad, continuidad y señal tonal, no la melodía original.
+  La suscripción y disponibilidad de letras/reproducción dependen de Apple Music.
+
+VALIDACIÓN
+- TEST_RELAY: HTTP, QR, sala común, catálogo simulado, validación de comandos,
+  YouTube, protección nativa, estado de puntuación, recorte/zoom matemático,
+  reloj del análisis, tono y silencio sintéticos.
+- TEST_STAGE: simulación DOM/control nativo/entrada tonal; iniciar, detectar,
+  mostrar número, pausa, guardar y liberar micrófono.
+- No se ha probado en el Mac físico; el navegador Chromium del entorno de
+  construcción no pudo iniciarse. Pendiente verificar interfaz real, permisos,
+  captura y puntuación con tu voz y el equipo de audio.

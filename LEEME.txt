@@ -1,17 +1,17 @@
-HAVYCO KARAOKE V8.2 — Proyección continua y micrófono del Mac
+HAVYCO KARAOKE V9.0 — Noche de estrellas
 =============================================================
-Actualización de V8.1. Conserva búsqueda de YouTube, modo normal,
+Actualización de V8.2. Conserva búsqueda de YouTube, modo normal,
 ejercicios y rankings del teléfono. Mantiene el mismo servidor Railway
 y las mismas direcciones de GitHub Pages; no crea otro servicio.
 
 1. Actualizar el repositorio
 Descomprime el ZIP en HAVYCO-KARAOKE (con git status limpio).
 Publica index.html, pantalla.html, sw.js, LEEME.txt, package.json,
-server.js, youtube-v82.js, projection-v82.js y pantalla-v82.js.
+server.js, youtube-v9.js, projection-v9.js, pantalla-v9.js y contest-v9.js.
 No es necesario eliminar versiones anteriores. Espera el despliegue
 automático de Railway y el de GitHub Pages. Verifica:
 https://havyco-karaoke-production.up.railway.app/health
-Respuesta esperada: {"ok":true,"version":"8.2.0"}
+Respuesta esperada: {"ok":true,"version":"9.0.0"}
 El origen de Railway indicado está autorizado en server.js; conserva
 la variable CLIENT_ORIGIN existente si ya la configuraste.
 
@@ -22,7 +22,7 @@ iPhone:
 https://havyco.github.io/HAVYCO-KARAOKE/
 Actualiza ambas páginas y vincula con el código corto como en V8.1.
 Si la página del iPhone muestra V8.1, cierra y vuelve a abrir la PWA
-o recarga Safari hasta ver V8.2. La clave API sigue en GitHub Pages.
+o recarga Safari hasta ver V9.0. La clave API sigue en GitHub Pages.
 
 3. Salir del iPhone
 Cambiar de app, apagar su pantalla o cerrar la página ya no ordena
@@ -56,3 +56,41 @@ local con suspensión de más de 12 segundos, restauración de sesión,
 sincronización y controles; pruebas simuladas de interfaz y del
 reproductor para confirmar que no recibe pausas/cierre al ocultar
 el iPhone. Falta probar dispositivos reales, micrófono físico y YouTube.
+
+5. V9.0 — Noche de estrellas: clasificación, historial y aplausos
+================================================================
+Los archivos listados en la sección 1 se sustituyen por:
+index.html, pantalla.html, sw.js, LEEME.txt, package.json, server.js,
+youtube-v9.js, projection-v9.js, pantalla-v9.js y contest-v9.js.
+La respuesta de /health debe ser {"ok":true,"version":"9.0.0"}.
+Usa V9.0 en ambos dispositivos; vuelve a generar el código.
+
+Antes de elegir canción, escribe el nombre del cantante. Al terminar
+una actuación con señal suficiente, el resultado se guarda y el
+participante se ordena por su mejor puntaje; los empates comparten
+posición. Se muestran también promedio y número de actuaciones.
+El Mac es el registro principal del concurso cuando está vinculado.
+En el teléfono se sincronizan los primeros 20 participantes y las
+20 actuaciones recientes. El Mac conserva hasta 500 actuaciones
+entre todas las rondas en el almacenamiento local de ese navegador.
+En uso independiente el teléfono guarda su propio historial.
+Los registros V8.2 disponibles en ese mismo navegador se importan
+si es la primera vez que se usa V9. No se sincronizan entre navegadores
+sin una conexión activa. No borres los datos del sitio para conservarlos.
+
+Al finalizar se muestran mensajes según el puntaje: estrella de la
+noche (95+), bravo (85+), muy bien (70+) o agradecimiento.
+Se generan aplausos y voz del navegador. Si no se oye, pulsa Aplausos
+en el Mac para habilitar el audio; la voz depende de las disponibles
+en el sistema. Los sonidos pueden silenciarse con el botón Sonido.
+Se evita emitir automáticamente sonido mientras el vídeo reproduce.
+Nuevo concurso conserva el historial anterior para exportar en CSV
+(compatible con Excel, Numbers y otras hojas de cálculo).
+La clasificación también puede consultarse sin vincular el teléfono,
+en la pantalla del Mac. Guarda el CSV antes de limpiar datos del sitio.
+
+Pruebas V9: sintaxis JS, agrupación de participantes, empates, historial,
+deduplicación, persistencia y rondas; prueba HTTP de envío de resultados
+y clasificación a través del servidor. No se pudo ejecutar navegador
+gráfico en el entorno de pruebas; quedan pendientes pruebas físicas
+de iPhone, Mac, YouTube, voz y micrófono. Puntaje orientativo.

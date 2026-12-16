@@ -1,8 +1,12 @@
 {
   "name": "havyco-karaoke-relay",
-  "version": "10.4.0",
+  "version": "11.0.0",
   "private": true,
-  "description": "HAVYCO Karaoke: vinculación compartida para YouTube y Apple Music",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" }
+  "description": "HAVYCO Karaoke Party: YouTube, turnos compartidos y puntuación",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

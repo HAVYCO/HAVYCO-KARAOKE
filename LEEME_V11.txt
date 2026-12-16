@@ -1,0 +1,93 @@
+HAVYCO KARAOKE PARTY V11.0 — SOLO YOUTUBE
+Actualización incremental sobre V10.4. No requiere capturar ventanas, Apple Music,
+ni iniciar el servidor del Mac una vez publicado en Railway.
+
+NOVEDADES
+* Un código QR de sala para todos los invitados; hasta 100 cuentas por sala.
+* Cada invitado escribe su nombre, busca karaoke o pega un enlace, añade canciones
+  y ve la fila de turnos y el marcador. Máximo 5 canciones pendientes por invitado.
+* El anfitrión controla el escenario, ordena o retira canciones, toma la siguiente,
+  reproduce, pausa, salta, puntúa y guarda. Los invitados no pueden controlar
+  la reproducción ajena ni enviar puntajes.
+* Enlace privado opcional para el celular del anfitrión; no comparte permisos
+  de administración con el QR público.
+* Clasificación compartida, historial CSV local, celebración y ajustes de
+  micrófono/sonidos de versiones anteriores.
+* El QR aparece en el escenario y se amplía con "QR de la fiesta".
+* La interfaz activa y el servidor ya no incluyen Apple Music. Las versiones
+  anteriores permanecen en Git por seguridad y recuperación.
+
+INSTALAR
+  cd ~/Desktop/HAVYCO-KARAOKE
+  unzip -o ~/Downloads/HAVYCO_KARAOKE_V11_PARTY_QR_MULTIPLE.zip
+  node --check server.js
+  node TEST_PARTY_V11.cjs
+  node TEST_STAGE_V11.cjs
+  git status --short
+
+PUBLICAR (después de PASS)
+  git add -- index.html pantalla.html apple.html server.js package.json sw.js manifest.webmanifest party-v110.css party-client-v110.js party-host-v110.js party-guest-v110.js TEST_PARTY_V11.cjs TEST_STAGE_V11.cjs LEEME_V11.txt
+  git commit -m "V11.0 - Karaoke Party YouTube con QR multiusuario y turnos"
+  git push
+
+ESPERAR A RAILWAY
+  Abre https://havyco-karaoke-production.up.railway.app/health
+  Debe devolver version 11.0.0.
+  En el Mac abre Chrome:
+  https://havyco-karaoke-production.up.railway.app/pantalla.html?v=110
+  Si aparece la versión anterior, recarga con Command+Shift+R.
+  Puedes usar esta dirección sin iniciar Terminal ni servidor local.
+
+CREAR FIESTA
+  1. Pulsa Crear sala y QR. Usa el dominio HTTPS de Railway.
+  2. Si buscas por nombre, pulsa Configurar búsqueda. Usa la clave de YouTube
+     Data API guardada anteriormente en el mismo navegador y origen si existe,
+     o copia la clave de Google Cloud. Se envía al servicio por HTTPS y permanece
+     en la memoria de esa sala, sin devolverse a invitados. Alternativamente,
+     configura YOUTUBE_API_KEY en las variables de Railway para no ingresarla
+     de nuevo cada fiesta. La clave debe permitir solicitudes desde el servidor
+     a YouTube Data API; una clave limitada a sitios web puede ser rechazada.
+     La activación no comprueba disponibilidad de cuota hasta la primera búsqueda.
+     Si la búsqueda falla, todos pueden seguir enviando enlaces de YouTube.
+  3. Amplía el QR de la fiesta. Todos lo escanean con su cámara y escriben su
+     nombre. No hay que instalar una aplicación ni configurar una clave individual.
+  4. Cada persona busca y añade su canción. También puede pegar un enlace válido.
+  5. El anfitrión toma el siguiente turno. Pulsa Reproducir en el Mac si fuera
+     necesario; espera a que termine la publicidad antes de iniciar puntuación.
+  6. Pulsa Iniciar puntuación y autoriza el micrófono. El indicador reacciona
+     cuando el micrófono recibe señal. La nota empieza después de detectar tono.
+  7. Pulsa Finalizar y guardar o deja finalizar el vídeo. Se guarda un puntaje
+     solamente si hay evidencia suficiente (5 s de reproducción muestreada,
+     2 s de tono claro y 12 ventanas tonales). Sin señal válida no se inventa nota.
+  8. Toma siguiente. El anfitrión puede ordenar manualmente la fila.
+  9. Si quieres controlarlo desde tu teléfono, pulsa Control privado para mi
+     celular. Copia ese enlace SOLO para ti. Cualquiera con ese enlace tiene
+     permisos de anfitrión; no lo publiques ni lo incluyas en el QR de invitados.
+
+NOTAS
+- El Mac puede reproducir aunque un invitado cierre el navegador. Debe conservar
+  abierta la pestaña del escenario (y mantener conexión a Internet con YouTube).
+- El navegador puede exigir el primer clic de reproducción y la autorización
+  del micrófono directamente en el Mac. Los vídeos no insertables deben saltarse.
+- La puntuación es orientativa y mide señal tonal, estabilidad y continuidad;
+  no es comparación con la melodía original. Usa un micrófono cerca del cantante
+  y evita que el acompañamiento domine la entrada. No se envía audio al servidor.
+- La sala y sus turnos están en memoria del servicio (máximo 24 h, o 3 h sin
+  actividad). Si Railway se reinicia se debe crear una nueva sala; el historial
+  de actuaciones puntuadas permanece guardado localmente en el navegador del Mac.
+- Si cambias entre localhost y el dominio Railway, el almacenamiento del navegador
+  es distinto. Para conservar el historial anterior en localhost, puedes seguir
+  usando PORT=8787 npm start y abrir http://127.0.0.1:8787/pantalla.html?v=110,
+  con el servicio de conexión de Railway. Para un karaoke sin celular, puedes
+  crear una sala local al introducir http://127.0.0.1:8787 (no escanear desde móvil).
+- Si cierras la sala voluntariamente, los turnos pendientes se eliminan.
+
+PRUEBAS
+TEST_PARTY_V11.cjs: HTTP, QR, tres invitados concurrentes, cola, orden, permisos,
+comandos anfitrión, búsqueda YouTube simulada, estado de puntaje y clasificación,
+protección de claves, nueva ronda, salida y cierre de sala, tono y silencio sintéticos.
+TEST_STAGE_V11.cjs: escenario/controlador, reproductor simulado, voz tonal,
+pausa con medidor, resultado, liberación de micrófono y análisis de URL YouTube.
+Pendiente: despliegue real en Railway; búsqueda real con clave y cuota;
+YouTube y micrófono reales en Chrome en Mac e iPhone. No se ha verificado en
+un navegador físico dentro del entorno de construcción.

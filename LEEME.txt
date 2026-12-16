@@ -1,61 +1,58 @@
-HAVYCO KARAOKE V8.1 — Proyección independiente con código corto
-============================================================
-Mantiene la V7/V8 en GitHub Pages: buscador de YouTube, reproductor local,
-micrófono, ejercicios y rankings. Sustituye la conexión WebRTC directa
-de V8 (que fallaba en algunos equipos) por un servicio HTTPS de conexión.
+HAVYCO KARAOKE V8.2 — Proyección continua y micrófono del Mac
+=============================================================
+Actualización de V8.1. Conserva búsqueda de YouTube, modo normal,
+ejercicios y rankings del teléfono. Mantiene el mismo servidor Railway
+y las mismas direcciones de GitHub Pages; no crea otro servicio.
 
-Parte 1. Actualizar el repositorio
-1. Comprueba git status --short.
-2. Descomprime el ZIP en HAVYCO-KARAOKE.
-3. Publica los archivos del ZIP en GitHub sin incluir claves API.
-   Archivos nuevos principales: server.js, package.json, railway.json,
-   youtube-v81.js, projection-v81.js, pantalla-v81.js.
-   No es necesario borrar versiones anteriores.
+1. Actualizar el repositorio
+Descomprime el ZIP en HAVYCO-KARAOKE (con git status limpio).
+Publica index.html, pantalla.html, sw.js, LEEME.txt, package.json,
+server.js, youtube-v82.js, projection-v82.js y pantalla-v82.js.
+No es necesario eliminar versiones anteriores. Espera el despliegue
+automático de Railway y el de GitHub Pages. Verifica:
+https://havyco-karaoke-production.up.railway.app/health
+Respuesta esperada: {"ok":true,"version":"8.2.0"}
+El origen de Railway indicado está autorizado en server.js; conserva
+la variable CLIENT_ORIGIN existente si ya la configuraste.
 
-Parte 2. Desplegar el servicio
-1. Crea un PROYECTO NUEVO en Railway llamado HAVYCO-KARAOKE-RELAY.
-   No modifiques SIGE ni otros servicios.
-2. Agrega un servicio dinámico desde el repositorio HAVYCO/HAVYCO-KARAOKE
-   (rama main, raíz del repositorio). El proyecto incluye package.json y
-   railway.json con npm start y endpoint /health.
-3. En Settings > Networking > Public Networking genera el dominio HTTPS.
-4. Abre https://TU-DOMINIO/health. Debe responder:
-   {"ok":true,"version":"8.1.0"}
-   Un servicio dinámico puede generar consumo/cargos en Railway. Revisa
-   tu plan y presupuesto antes de crearlo. No hace falta base de datos.
+2. Vincular y usar el Mac
+Mac:
+https://havyco-karaoke-production.up.railway.app/pantalla.html
+iPhone:
+https://havyco.github.io/HAVYCO-KARAOKE/
+Actualiza ambas páginas y vincula con el código corto como en V8.1.
+Si la página del iPhone muestra V8.1, cierra y vuelve a abrir la PWA
+o recarga Safari hasta ver V8.2. La clave API sigue en GitHub Pages.
 
-Parte 3. Conectar
-1. Mac: abre https://TU-DOMINIO/pantalla.html y genera un código de
-   8 caracteres. El dominio del servicio aparece automáticamente.
-2. iPhone: abre https://havyco.github.io/HAVYCO-KARAOKE/ en Safari,
-   actualiza a V8.1 y abre Conectar con el Mac. Ingresa el mismo dominio
-   HTTPS del servicio (queda guardado en ese navegador) y el código.
-3. Pulsa Vincular teléfono. Alternativa: pulsa Copiar enlace para el
-   teléfono en el Mac, abre ese enlace en tu iPhone y confirma Vincular.
-   El enlace incluye la dirección y el código en el fragmento.
-4. Busca y selecciona una canción desde el teléfono. El video se reproduce
-   en el Mac. Si el navegador bloquea inicio remoto, pulsa Play en el Mac.
-5. Después de los anuncios, activa el micrófono en el teléfono. El Mac
-   recibe el puntaje orientativo. Usa Pantalla completa y conecta un
-   proyector o TV por HDMI si deseas.
+3. Salir del iPhone
+Cambiar de app, apagar su pantalla o cerrar la página ya no ordena
+pausar ni destruir el reproductor del Mac. El Mac debe permanecer
+encendido, con la pantalla de proyección visible y YouTube funcionando.
+La sesión del teléfono se conserva en almacenamiento local y se intenta
+recuperar al volver. El servidor restablece el estado de la canción y
+el control. La sesión vence por inactividad, reinicio o a las 8 horas;
+si vence, el video sigue en el Mac, pero deberás generar un nuevo código.
+La opción Desconectar del Mac sigue cerrando explícitamente la sesión.
 
-Notas
-- Usa GitHub Pages en el teléfono para conservar clave API y ranking
-  locales. Si accedes por otro dominio, tendrás almacenamiento separado.
-- La API de YouTube solo permite buscar; no permite eliminar anuncios.
-  YouTube Premium debe reconocerse en el navegador del Mac.
-- El servicio guarda sesiones y mensajes temporalmente en memoria, no
-  almacena audio, videos, claves API ni historial persistente. Recibe
-  nombre, segundo de reproducción, ID/título del video y puntuación.
-  Usa solo tu dominio HTTPS, no compartas públicamente el código.
-- La sesión se cierra al desconectar, vence tras inactividad, y se pierde
-  al reiniciar el servidor. Genera un código nuevo si se interrumpe.
-- Ambos equipos necesitan Internet; ya no dependen de que WebRTC conecte
-  dentro de la misma red Wi-Fi. Mantén la aplicación visible mientras cantas.
-- El sonido del Mac puede afectar la detección del micrófono del teléfono;
-  usa auriculares o un micrófono cercano. El resultado no es una medida
-  de afinación contra la melodía de YouTube.
-- Pruebas locales REALES HTTP de generación, vinculación, mensajes,
-  puntuación, reloj, cierre y rechazo de una segunda vinculación:
-  correctas. Pruebas simuladas del reproductor y las pantallas: correctas.
-  Falta desplegar Railway y probar iPhone/Mac y YouTube reales.
+4. Puntuación sin depender del iPhone
+Después de iniciar el video y esperar que terminen los anuncios,
+pulsa Micrófono del Mac en la pantalla del Mac y concede el permiso.
+La puntuación se calcula localmente en el Mac y continúa aunque el
+teléfono esté cerrado. Finalizar puntuación detiene el micrófono;
+el resultado queda en pantalla y, si es válido, se guarda localmente
+en el Mac, en un registro separado del ranking del teléfono. No se
+envía el audio al servidor. El micrófono del iPhone es opcional:
+al ocultar la aplicación se detiene su captura, no la pista del Mac.
+Si vuelves al teléfono, puedes reactivarlo cuando no esté activo el
+micrófono del Mac. Si recargas, no se garantiza conservar la puntuación
+parcial del micrófono del iPhone. El navegador/OS puede suspenderlo por
+privacidad, energía o gestión de procesos; no se fuerza su funcionamiento
+en segundo plano. Auriculares o micrófono externo cercano reducen
+la interferencia de la pista. Esta puntuación es orientativa, no mide
+afinación ni ritmo frente a la melodía original.
+
+Validación: comprobación sintáctica de todos los JS; prueba HTTP real
+local con suspensión de más de 12 segundos, restauración de sesión,
+sincronización y controles; pruebas simuladas de interfaz y del
+reproductor para confirmar que no recibe pausas/cierre al ocultar
+el iPhone. Falta probar dispositivos reales, micrófono físico y YouTube.

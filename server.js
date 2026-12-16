@@ -1,11 +1,12 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {validateTrack,songURL,searchCatalog}=require('./catalog-v103.cjs');
 const APPLE_LOCAL=process.platform==='darwin'&&process.env.HAVYCO_APPLE_MUSIC==='1';
 const PORT=Number(process.env.PORT)||8080, ROOMS=new Map(), TOKENS=new Map(), RATE=new Map();
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ', MAX_ROOMS=500, IDLE=15*60e3, MAX_AGE=8*3600e3;
 const originAllowed=o=>!o||o==='https://havyco.github.io'||o==='https://havyco-karaoke-production.up.railway.app'||o===process.env.CLIENT_ORIGIN||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)|| (process.env.RAILWAY_PUBLIC_DOMAIN&&o==='https://'+process.env.RAILWAY_PUBLIC_DOMAIN);
 const fileTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mp3':'audio/mpeg','.png':'image/png','.webmanifest':'application/manifest+json'};
-const publicFiles=new Set(['index.html','pantalla.html','apple.html','apple-v101.js','youtube-v92.js','qr-v102.js','vocal-v92.js','contest-v92.js','sound-v92.js','aplausos-reales.mp3','pantalla-v92.js','projection-v92.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png']);
+const publicFiles=new Set(['youtube-v103.js','pantalla-v103.js','projection-v103.js','apple-capture-v103.js','index.html','pantalla.html','apple.html','apple-v101.js','youtube-v92.js','qr-v102.js','vocal-v92.js','contest-v92.js','sound-v92.js','aplausos-reales.mp3','pantalla-v92.js','projection-v92.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png']);
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value))}
 function fail(message,status=400){const e=new Error(message);e.status=status;throw e}
 function body(req){return new Promise((resolve,reject)=>{let s='',bytes=0,over=false;req.on('data',b=>{bytes+=b.length;if(bytes>65536){over=true;return}if(!over)s+=b});req.on('end',()=>{if(over){const e=new Error('Solicitud demasiado grande');e.status=413;return reject(e)}try{resolve(JSON.parse(s||'{}'))}catch{const e=new Error('JSON no válido');e.status=400;reject(e)}});req.on('error',reject)})}
@@ -20,7 +21,7 @@ if(fs.existsSync(store)){for(const x of JSON.parse(fs.readFileSync(store,'utf8')
 function cleanup(){const now=Date.now();for(const room of ROOMS.values()){if(!room.phone&&now-room.created>10*60e3)drop(room)}for(const [k,v] of RATE)if(now-v.start>60000)RATE.delete(k)}
 function limit(req,kind,max){const ip=String(req.headers['x-real-ip']||req.socket.remoteAddress||'unknown').slice(0,130),k=kind+':'+ip;let v=RATE.get(k);if(!v||Date.now()-v.start>60000){v={start:Date.now(),n:0};RATE.set(k,v)}if(++v.n>max)fail('Demasiados intentos. Espera un minuto.',429)}
 const messages={mac:new Set(['hello','ready','clock','error','snapshot','micmode','board','result','musicState']),phone:new Set(['load','play','pause','stop','score','sync','result','music'])};
-function validMessage(role,m){if(!m||typeof m!=='object'||!messages[role].has(m.t)||JSON.stringify(m).length>(m.t==='board'?16000:2000))return false;if(m.t==='music')return ['select','open','read','play','pause','start','finish','cancel'].includes(m.action)&&(!m.name||typeof m.name==='string'&&m.name.length<=100);
+function validMessage(role,m){if(!m||typeof m!=='object'||!messages[role].has(m.t)||JSON.stringify(m).length>(m.t==='board'?16000:2000))return false;if(m.t==='music')return ['select','open','read','play','pause','start','finish','cancel','track'].includes(m.action)&&(!m.name||typeof m.name==='string'&&m.name.length<=100)&&(m.action!=='track'||!!validateTrack(m.track));
 if(m.t==='musicState')return ['youtube','apple'].includes(m.source)&&typeof m.status==='string'&&m.status.length<=350;
 if(!['hello','stop','sync','snapshot','micmode','board'].includes(m.t)&&!/^[\w-]{11}$/.test(m.id||''))return false;return true}
 function peerOf(p){return p.room[p.role==='mac'?'phone':'mac']}
@@ -29,7 +30,17 @@ const srv=http.createServer(async(req,res)=>{
   const o=req.headers.origin; if(o&&originAllowed(o)){res.setHeader('Access-Control-Allow-Origin',o);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type')}
   const u=new URL(req.url,'http://localhost'),route=u.pathname;
   if(req.method==='OPTIONS'){res.writeHead(route==='/api/apple-music'?403:originAllowed(o)?204:403);return res.end()}
-  if(route==='/health'){return json(res,200,{ok:true,version:'10.2.0'})}
+  if(route==='/health'){return json(res,200,{ok:true,version:'10.3.0'})}
+  if(route==='/api/apple-search'){
+   if(!originAllowed(o))return json(res,403,{error:'Origen no permitido'});
+   if(req.method!=='POST')return json(res,405,{error:'Método no válido'});
+   const data=await body(req),p=TOKENS.get(String(data?.token||''));
+   if(!p||p.role!=='phone'||!p.room.mac)return json(res,401,{error:'Vincula el teléfono con el Mac primero.'});
+   limit(req,'apple-search',15);
+   if(typeof data.query!=='string'||data.query.trim().length<2||data.query.length>120)return json(res,400,{error:'Escribe entre 2 y 120 caracteres.'});
+   try{return json(res,200,{ok:true,results:await searchCatalog(data.query,data.country)})}
+   catch{return json(res,503,{error:'El catálogo de Apple no está disponible ahora. Intenta de nuevo o selecciona una canción en Música.'})}
+  }
   if(route==='/api/apple-music'){
    // Opt-in only on a Mac, loopback only; no CORS or arbitrary script input.
    const host='127.0.0.1:'+PORT;
@@ -46,6 +57,15 @@ const srv=http.createServer(async(req,res)=>{
     pause:['/usr/bin/osascript',['-e','tell application "Music" to pause']]
    };
    if(action==='available')return json(res,200,{ok:true});
+   if(action==='track'){
+    const t=validateTrack(data.track);if(!t)return json(res,400,{error:'Canción no válida'});
+    const run=(bin,args)=>new Promise((resolve,reject)=>execFile(bin,args,{timeout:12000,maxBuffer:16384},(err,stdout)=>err?reject(err):resolve(stdout.trim())));
+    // Exact match in user's existing library; arguments go via argv, not AppleScript source.
+    try{if(await run('/usr/bin/osascript',[path.join(__dirname,'apple-library-v103.applescript'),t.title,t.artist])==='played')return json(res,200,{ok:true,mode:'library'});}catch{}
+    // Native store link is best-effort, not a guarantee of catalog autoplay.
+    try{await run('/usr/bin/open',['-g','-a','Music']);await new Promise(r=>setTimeout(r,500));await run('/usr/bin/open',['-g','-a','Music',songURL(t,'itmss')]);return json(res,200,{ok:true,mode:'catalog',url:songURL(t)});}
+    catch{try{await run('/usr/bin/open',[songURL(t)]);return json(res,200,{ok:true,mode:'web',url:songURL(t)})}catch{return json(res,503,{error:'No se pudo abrir la canción. Búscala en la app Música del Mac.'})}}
+   }
    if(!Object.hasOwn(commands,action))return json(res,400,{error:'Acción no permitida'});
    try{
     const [bin,args]=commands[action];
@@ -73,4 +93,4 @@ const srv=http.createServer(async(req,res)=>{
   const fp=path.join(__dirname,name);if(!fs.existsSync(fp))return json(res,404,{error:'No encontrado'});res.writeHead(200,{'Content-Type':fileTypes[path.extname(name)]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});if(req.method==='HEAD')return res.end();fs.createReadStream(fp).pipe(res);
  }catch(e){if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Error del servicio'});else res.end()}
 });
-srv.listen(PORT,APPLE_LOCAL?'127.0.0.1':'0.0.0.0',()=>console.log('HAVYCO V10.2 listening on port '+PORT+(APPLE_LOCAL?' (Apple Music local activo)':'')));setInterval(cleanup,60000).unref();
+srv.listen(PORT,APPLE_LOCAL?'127.0.0.1':'0.0.0.0',()=>console.log('HAVYCO V10.3 listening on port '+PORT+(APPLE_LOCAL?' (Apple Music local activo)':'')));setInterval(cleanup,60000).unref();

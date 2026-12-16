@@ -1,0 +1,64 @@
+HAVYCO KARAOKE V10.3 — ESCENARIO APPLE MUSIC + BUSCADOR
+=====================================================
+Actualización para instalar SOBRE V10.2; conserva los archivos previos, configuración,
+código de sesión y clasificación local. No borra el historial.
+Se cambian los nombres de scripts activos para evitar la caché antigua.
+
+INSTALACIÓN
+1. En la terminal que ejecuta npm start, pulsa Control+C.
+2. Descomprime el ZIP sobre ~/Desktop/HAVYCO-KARAOKE.
+3. Desde la carpeta del proyecto ejecuta:
+   node --check server.js && node TEST_RELAY_V10_3.cjs
+4. Guarda los cambios en Git y despliega también V10.3 en Railway.
+   /health debe devolver "version":"10.3.0". El nuevo buscador está en el relay.
+5. Arranca localmente:
+   HAVYCO_APPLE_MUSIC=1 PORT=8787 npm start
+6. Abre http://127.0.0.1:8787/pantalla.html?v=103 en Chrome.
+   Conserva abierta esta página. Genera un QR si la sesión no se recupera.
+   Servicio HTTPS: https://havyco-karaoke-production.up.railway.app
+7. Escanea el QR con el teléfono y pulsa Vincular. Selecciona Apple Music en el teléfono.
+
+BUSCADOR DE CANCIONES
+- Escribe el participante, el título o artista y pulsa Buscar.
+- El catálogo usa los metadatos de iTunes Search API de Apple, con Ecuador por defecto.
+  Si tu cuenta Apple tiene otra región, puedes cambiar el país.
+- En un resultado pulsa Enviar al Mac. Si esa canción exacta está en tu biblioteca
+  de Música, HAVYCO intentará reproducirla mediante la automatización autorizada.
+- Si no está en la biblioteca, abre el resultado en Música con el enlace nativo;
+  según la versión de macOS puede abrir Apple Music web. No se garantiza
+  reproducción automática sin MusicKit. En tal caso elige Reproducir en Música.
+- El Mac informa de la canción que realmente está sonando; no puntúa otra pista
+  mientras espera que se reproduzca la selección. "Leer canción actual" permite
+  usar la pista que ya suena, de forma explícita.
+- No se usan claves nuevas, previsualizaciones promocionales, descargas de canciones
+  ni extracción de letras. Disponibilidad depende del catálogo, la región y la cuenta.
+
+INTEGRAR MÚSICA EN PANTALLA MAC
+1. Abre Música y activa Letras (si la canción las tiene); no minimices la ventana.
+2. Regresa a Pantalla Mac de HAVYCO, en modo Apple Music.
+3. Pulsa Compartir ventana Música arriba del escenario. Elige la VENTANA Música
+   en el selector de Chrome, no la pantalla completa ni otra pestaña.
+   Confirma el permiso en Chrome y macOS si lo solicita. Si macOS pide reiniciar
+   Chrome para aplicar los permisos, vuelve a abrirlo y comparte otra vez.
+4. HAVYCO muestra la ventana elegida junto al puntaje y la clasificación.
+   Selecciona Ventana completa o Solo letras (derecha); ajusta el ancho de letras.
+   La captura es visual, local, sin audio adicional, sin grabar, sin subir datos
+   ni enviar imágenes al teléfono. Música continúa reproduciendo el audio habitual.
+5. Activa el micrófono en el Mac (puede ser necesario pulsar el botón local por
+   permisos del navegador). Canta y finaliza para guardar el resultado.
+6. La ventana original de Música sigue existiendo; no hace falta cerrarla.
+   Pulsa Dejar de compartir para detener la captura. Al cargar un vídeo de YouTube
+   o al cerrar el escenario, se detiene la captura. Si la ventana no se puede
+   compartir debido a macOS, el navegador o contenido restringido, usa Música
+   como ventana independiente. No se intenta evitar ninguna protección.
+7. Cambia a YouTube desde el mismo teléfono sin nueva vinculación.
+   Finaliza y guarda la actuación antes de cambiar de canción o fuente.
+
+COMPROBACIÓN
+- Sintaxis JS y CJS; HTTP; IDs HTML; QR; sesión; comandos Apple+YouTube;
+  catálogo simulado con respuestas de prueba; validación de selección;
+  scoring/estado; reconexión; ruta nativa protegida; captura simulada,
+  recorte y parada de pistas: OK.
+- Pendiente prueba física de captura, AppleScript, micrófono y búsqueda real
+  en Railway/macOS. El entorno de preparación no dispone de Música de macOS.
+- No se ha desplegado aún la V10.3.

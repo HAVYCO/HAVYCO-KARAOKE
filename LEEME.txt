@@ -1,17 +1,17 @@
-HAVYCO KARAOKE V9.0 — Noche de estrellas
+HAVYCO KARAOKE V9.1 — Noche de estrellas
 =============================================================
-Actualización de V8.2. Conserva búsqueda de YouTube, modo normal,
+Actualización de V9.0. Conserva búsqueda de YouTube, modo normal,
 ejercicios y rankings del teléfono. Mantiene el mismo servidor Railway
 y las mismas direcciones de GitHub Pages; no crea otro servicio.
 
 1. Actualizar el repositorio
 Descomprime el ZIP en HAVYCO-KARAOKE (con git status limpio).
 Publica index.html, pantalla.html, sw.js, LEEME.txt, package.json,
-server.js, youtube-v9.js, projection-v9.js, pantalla-v9.js y contest-v9.js.
+server.js, youtube-v91.js, projection-v91.js, pantalla-v91.js, contest-v91.js y vocal-v91.js.
 No es necesario eliminar versiones anteriores. Espera el despliegue
 automático de Railway y el de GitHub Pages. Verifica:
 https://havyco-karaoke-production.up.railway.app/health
-Respuesta esperada: {"ok":true,"version":"9.0.0"}
+Respuesta esperada: {"ok":true,"version":"9.1.0"}
 El origen de Railway indicado está autorizado en server.js; conserva
 la variable CLIENT_ORIGIN existente si ya la configuraste.
 
@@ -22,7 +22,7 @@ iPhone:
 https://havyco.github.io/HAVYCO-KARAOKE/
 Actualiza ambas páginas y vincula con el código corto como en V8.1.
 Si la página del iPhone muestra V8.1, cierra y vuelve a abrir la PWA
-o recarga Safari hasta ver V9.0. La clave API sigue en GitHub Pages.
+o recarga Safari hasta ver V9.1. La clave API sigue en GitHub Pages.
 
 3. Salir del iPhone
 Cambiar de app, apagar su pantalla o cerrar la página ya no ordena
@@ -61,9 +61,9 @@ el iPhone. Falta probar dispositivos reales, micrófono físico y YouTube.
 ================================================================
 Los archivos listados en la sección 1 se sustituyen por:
 index.html, pantalla.html, sw.js, LEEME.txt, package.json, server.js,
-youtube-v9.js, projection-v9.js, pantalla-v9.js y contest-v9.js.
-La respuesta de /health debe ser {"ok":true,"version":"9.0.0"}.
-Usa V9.0 en ambos dispositivos; vuelve a generar el código.
+youtube-v91.js, projection-v91.js, pantalla-v91.js, contest-v91.js y vocal-v91.js.
+La respuesta de /health debe ser {"ok":true,"version":"9.1.0"}.
+Usa V9.1 en ambos dispositivos; vuelve a generar el código.
 
 Antes de elegir canción, escribe el nombre del cantante. Al terminar
 una actuación con señal suficiente, el resultado se guarda y el
@@ -94,3 +94,28 @@ deduplicación, persistencia y rondas; prueba HTTP de envío de resultados
 y clasificación a través del servidor. No se pudo ejecutar navegador
 gráfico en el entorno de pruebas; quedan pendientes pruebas físicas
 de iPhone, Mac, YouTube, voz y micrófono. Puntaje orientativo.
+
+6. V9.1 — Calibración y puntuación mejorada
+========================================
+Con el Mac vinculado, pausa el vídeo y abre Configuración y prueba
+de micrófono bajo el vídeo. Selecciona entrada (tras dar permiso),
+modo Recreativo o Exigente y sensibilidad. Pulsa Calibrar y probar
+microfono: mantén silencio 2 segundos y canta una nota 3 segundos.
+Si cambias la entrada, vuelve a calibrar. Con voz suave prueba Alta;
+con música fuerte baja el volumen y acerca el micrófono al cantante.
+La calibración se mantiene durante la página abierta, no se guarda el audio.
+Inicia el video y activa el micrófono del Mac después de anuncios.
+El análisis usa periodicidad de la señal, estabilidad entre notas próximas,
+continuidad de frases y regularidad tonal. Reduce la penalización de pausas
+naturales en modo Recreativo; Exigente usa umbral de periodicidad más alto
+y un requisito de presencia tonal más estricto. Requiere al menos 5 segundos
+de vídeo analizado y 2 segundos de tono válido. No suma por volumen.
+No mide afinación respecto a la canción, ni separa de forma fiable voz de
+instrumentos; la música de fondo puede afectar el resultado.
+El mismo panel se ofrece en el teléfono para su propio micrófono.
+No amplifica la voz ni captura el audio del parlante Bluetooth; el micrófono
+del equipo de karaoke puede seguir conectado directamente al parlante.
+Los rankings de Recreativo, Exigente y anteriores se muestran separados;
+el historial conserva los resultados V9 y su exportación.
+Pruebas: señales sintéticas periódicas, pausas, silencio, ruido aleatorio,
+evidencia mínima, agrupación, modos y sintaxis. Falta validación física.

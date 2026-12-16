@@ -1,0 +1,49 @@
+HAVYCO KARAOKE V10.2 — CONEXIÓN QR COMÚN
+=========================================
+Actualización acumulativa para instalar sobre V10.1.1.
+No elimina el historial de actuaciones ni la configuración del navegador.
+Conserva el mismo identificador de almacenamiento de la vinculación y del concurso.
+
+1. Detén el servidor local con Ctrl+C.
+2. Descomprime este ZIP sobre ~/Desktop/HAVYCO-KARAOKE.
+3. Actualiza también el servicio HTTPS de Railway con estos archivos (GitHub conectado a Railway o railway up).
+   El servidor remoto debe responder /health con version 10.2.0.
+   No habilites la automatización nativa de Música en Railway.
+4. En el Mac inicia:
+   HAVYCO_APPLE_MUSIC=1 PORT=8787 npm start
+5. Abre http://127.0.0.1:8787/pantalla.html en Safari o Chrome.
+6. Introduce tu dominio HTTPS de Railway; por defecto se propone el dominio anterior de HAVYCO.
+   Pulsa Generar QR y código.
+7. Escanea el QR con la cámara del iPhone. Abre el enlace y pulsa Vincular teléfono.
+   También puedes copiar el enlace o usar el código de ocho caracteres manualmente.
+8. En el teléfono elige YouTube o Apple Music. No hay que volver a vincular al cambiar de fuente.
+   YouTube: selecciona el vídeo y reproduce en el Mac. Activa el micrófono en el Mac.
+   Apple Music: escribe el participante, pulsa Abrir Música en Mac; elige la canción en la app Música
+   del Mac y activa Letras. Pulsa Leer canción actual en el teléfono, luego Reproducir y Activar micrófono del Mac.
+   Si macOS requiere el permiso del micrófono o de Automatización, concédelo en el Mac.
+   Si la activación remota del micrófono es bloqueada por el navegador, pulsa el botón de micrófono en Pantalla Mac.
+   Finaliza y guarda la actuación antes de cambiar de canción o de fuente.
+9. Deja la página Pantalla Mac abierta en el navegador (ventana visible).
+   Puedes cerrar el controlador del teléfono sin enviar una orden de pausa. La vinculación se restaura al regresar.
+   No pulses Desvincular si deseas mantener la sesión.
+10. Si aparece la versión anterior, recarga en el Mac y teléfono; revisa /health del servicio actualizado.
+
+NOTAS
+- El QR se genera en el mismo navegador, sin servicios externos. El enlace incluye la URL HTTPS del servicio y el código temporal.
+- No confundir Pantalla Mac (conexión compartida) con el control local de Apple Music.
+- Apple Music necesita la app Música en macOS y, según el catálogo, suscripción. No se extraen letras ni se inserta el catálogo.
+- Las letras se muestran desde Música oficial; mueve su ventana a la TV/proyector. No se proyectan dentro del panel HAVYCO.
+- La puntuación vocal es orientativa, no compara contra la melodía original. No se envía audio al servidor.
+- Las funciones de reproducción nativa y puntuación dependen de permisos, reproducción y navegador.
+- La clasificación e historial del escenario se mantienen en el mismo navegador y origen; usar 127.0.0.1:8787 consistentemente.
+- Si el dominio por defecto no es el de tu proyecto Railway, reemplázalo por el dominio real.
+- Se requiere actualizar el relay antes de probar remotamente Apple Music; las versiones previas no aceptan los mensajes nuevos.
+
+VALIDACIÓN EN ESTE ENTORNO
+- Sintaxis: todos los archivos JS, OK.
+- HTTP: páginas, scripts, íconos, manifiesto y MP3 disponibles; health 10.2.0, OK.
+- Relay: creación, vinculación única, órdenes Apple Music, carga YouTube, estado de puntuación,
+  validación de mensajes, reconexión y protección de la ruta Apple Music en Linux, OK.
+- QR: generación/dibujo de matriz con URL y código, OK; escaneo con cámara pendiente.
+- Pruebas reales pendientes: AppleScript, micrófono, reproducción y letras en macOS, teléfono y proyector.
+  No se pudo ejecutar navegador Chromium en este entorno; la interfaz requiere prueba visual en Safari/Chrome.

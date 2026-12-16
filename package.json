@@ -1,8 +1,8 @@
 {
   "name": "havyco-karaoke-relay",
-  "version": "9.2.0",
+  "version": "10.2.0",
   "private": true,
-  "description": "HAVYCO Karaoke: servicio temporal de vinculación para proyección",
+  "description": "HAVYCO Karaoke: vinculación compartida para YouTube y Apple Music",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=20" }
 }

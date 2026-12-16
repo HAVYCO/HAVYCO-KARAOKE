@@ -1,4 +1,4 @@
-HAVYCO KARAOKE V9.1 — Noche de estrellas
+HAVYCO KARAOKE V9.2 — Noche de estrellas
 =============================================================
 Actualización de V9.0. Conserva búsqueda de YouTube, modo normal,
 ejercicios y rankings del teléfono. Mantiene el mismo servidor Railway
@@ -7,11 +7,11 @@ y las mismas direcciones de GitHub Pages; no crea otro servicio.
 1. Actualizar el repositorio
 Descomprime el ZIP en HAVYCO-KARAOKE (con git status limpio).
 Publica index.html, pantalla.html, sw.js, LEEME.txt, package.json,
-server.js, youtube-v91.js, projection-v91.js, pantalla-v91.js, contest-v91.js y vocal-v91.js.
+server.js, youtube-v92.js, projection-v92.js, pantalla-v92.js, contest-v92.js, vocal-v92.js, sound-v92.js y aplausos-reales.mp3.
 No es necesario eliminar versiones anteriores. Espera el despliegue
 automático de Railway y el de GitHub Pages. Verifica:
 https://havyco-karaoke-production.up.railway.app/health
-Respuesta esperada: {"ok":true,"version":"9.1.0"}
+Respuesta esperada: {"ok":true,"version":"9.2.0"}
 El origen de Railway indicado está autorizado en server.js; conserva
 la variable CLIENT_ORIGIN existente si ya la configuraste.
 
@@ -22,7 +22,7 @@ iPhone:
 https://havyco.github.io/HAVYCO-KARAOKE/
 Actualiza ambas páginas y vincula con el código corto como en V8.1.
 Si la página del iPhone muestra V8.1, cierra y vuelve a abrir la PWA
-o recarga Safari hasta ver V9.1. La clave API sigue en GitHub Pages.
+o recarga Safari hasta ver V9.2. La clave API sigue en GitHub Pages.
 
 3. Salir del iPhone
 Cambiar de app, apagar su pantalla o cerrar la página ya no ordena
@@ -61,9 +61,9 @@ el iPhone. Falta probar dispositivos reales, micrófono físico y YouTube.
 ================================================================
 Los archivos listados en la sección 1 se sustituyen por:
 index.html, pantalla.html, sw.js, LEEME.txt, package.json, server.js,
-youtube-v91.js, projection-v91.js, pantalla-v91.js, contest-v91.js y vocal-v91.js.
-La respuesta de /health debe ser {"ok":true,"version":"9.1.0"}.
-Usa V9.1 en ambos dispositivos; vuelve a generar el código.
+youtube-v92.js, projection-v92.js, pantalla-v92.js, contest-v92.js, vocal-v92.js, sound-v92.js y aplausos-reales.mp3.
+La respuesta de /health debe ser {"ok":true,"version":"9.2.0"}.
+Usa V9.2 en ambos dispositivos; vuelve a generar el código.
 
 Antes de elegir canción, escribe el nombre del cantante. Al terminar
 una actuación con señal suficiente, el resultado se guarda y el
@@ -119,3 +119,35 @@ Los rankings de Recreativo, Exigente y anteriores se muestran separados;
 el historial conserva los resultados V9 y su exportación.
 Pruebas: señales sintéticas periódicas, pausas, silencio, ruido aleatorio,
 evidencia mínima, agrupación, modos y sintaxis. Falta validación física.
+
+7. V9.2 — Sonidos reales y voces personalizadas
+===============================================
+Se elimina completamente el sintetizador de aplausos anterior.
+El archivo aplausos-reales.mp3 contiene una grabación de aplausos
+reales de un auditorio. Fuente: Applause II (thore), dominio público,
+https://commons.wikimedia.org/wiki/File:Applause_ii.ogg
+Original Ogg convertido a MP3, sin modificación artística.
+En el Mac, abre Sonidos y voz de felicitación (también disponible
+antes de vincular el teléfono). Ajusta volumen y duración, y pulsa
+Probar aplausos. Carga un archivo propio MP3/WAV/M4A u otro compatible
+con el navegador (máximo 15 MB). Puedes restaurar la grabación original.
+Elige idioma, una voz instalada/disponible, velocidad y volumen.
+Los mensajes automáticos se traducen según el idioma seleccionado.
+El texto personalizado admite {nombre} y {puntos}. También puedes
+cargar una felicitación previamente grabada, en vez de voz sintetizada.
+Pulsa Probar celebración para escuchar aplausos y luego voz.
+Los archivos personalizados se conservan con IndexedDB local en ese
+navegador; no se envían a Railway ni a GitHub. Si borras los datos del
+sitio o usas otro navegador, tendrás que cargarlos otra vez.
+En uso vinculado, los sonidos se configuran y se reproducen en el Mac.
+El parlante Bluetooth conectado al Mac reproducirá estos sonidos.
+En uso independiente los puedes configurar en el teléfono.
+La disponibilidad y el timbre de las voces dependen del sistema,
+navegador y, en ciertos casos, conexión de Internet. Los audios locales
+no necesitan servicio de voz. Pulsa Probar antes de la actuación para
+activar el audio del navegador. Si el navegador impide reproducirlo
+automáticamente, la app indica que debes volver a probar.
+Se conserva calibración, puntuación V9.1, proyección e historial.
+Validación: sintaxis JS, fórmulas de mensajes y opciones, audio MP3
+decodificable (10,79 s), rutas HTTP. Pendiente escucha y voz física
+en Mac/iPhone y prueba de guardado de audios en sus navegadores.

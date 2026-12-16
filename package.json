@@ -1,6 +1,6 @@
 {
   "name": "havyco-karaoke-relay",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "private": true,
   "description": "HAVYCO Karaoke: servicio temporal de vinculación para proyección",
   "scripts": { "start": "node server.js" },

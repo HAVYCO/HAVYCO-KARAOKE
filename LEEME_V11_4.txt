@@ -1,0 +1,54 @@
+HAVYCO KARAOKE PARTY V11.4 — AVATARES 3D
+======================================
+Actualización acumulativa para la instalación V11.3 (también conserva recuperación V11.2).
+La fiesta sigue funcionando con YouTube, un QR para múltiples invitados y varios cantantes por celular.
+
+NUEVO
+* 16 retratos originales de estilo 3D creados para HAVYCO, en WebP local.
+* Selector antes de entrar a la sala, con efecto de selección, destellos, sonido original
+  sintetizado y opción Sorpréndeme. Los efectos respetan la preferencia de movimiento reducido.
+* Cada cantante registrado desde un mismo teléfono elige su propio avatar.
+* Cambiar avatar modifica el perfil y sus canciones pendientes, sin alterar el turno
+  activo ni el historial ya guardado. Los invitados no pueden editar perfiles ajenos.
+* Avatar visible en la lista de turnos, participante activo, revelación de puntaje y
+  clasificación. El anfitrión puede elegir avatar para una canción añadida desde Mac.
+* El sonido de selección se puede apagar; no modifica el puntaje ni la música.
+* El código QR, recuperación de vídeos bloqueados, recuperación de micrófono,
+  suspenso, voz y clasificación de versiones anteriores se mantienen.
+
+INSTALAR Y VERIFICAR (Mac, desde la V11.3)
+cd ~/Desktop/HAVYCO-KARAOKE
+unzip -o ~/Downloads/HAVYCO_KARAOKE_V11_4_AVATARES_3D.zip
+node --check server.js
+node TEST_PARTY_V11_4.cjs
+node TEST_STAGE_V11_4.cjs
+node TEST_AVATAR_V11_4.cjs
+git status --short
+
+PUBLICAR (tras las pruebas)
+git add -- index.html pantalla.html server.js package.json sw.js party-v114.css party-client-v114.js party-host-v114.js party-guest-v114.js avatar-v114.js avatar-a*.webp contest-v114.js vocal-v112.js LEEME_V11_4.txt TEST_PARTY_V11_4.cjs TEST_STAGE_V11_4.cjs TEST_AVATAR_V11_4.cjs
+git commit -m "V11.4 - Avatares 3D, identidad y animaciones de fiesta"
+git push
+
+CUIDADO: si V11.3 tiene archivos aún no confirmados, la V11.4 reemplaza su código
+activo, pero git status puede listar archivos antiguos sin seguimiento. No se requiere
+borrarlos. No cierres una fiesta activa para actualizar hasta que hayas anotado sus
+resultados o exportado el historial. Las salas están en memoria y se pueden perder
+al reiniciar/redesplegar. El historial local usa la misma clave de almacenamiento.
+
+PROBAR EN RAILWAY
+1. Espera el despliegue y verifica /health (version 11.4.0).
+2. Abre https://havyco-karaoke-production.up.railway.app/pantalla.html?v=114
+3. Crea sala, verifica búsqueda configurada y escanea su nuevo QR desde el iPhone.
+4. Elige un avatar y entra. Registra otro cantante con otro avatar.
+5. Añade una canción de cada perfil; verifica la cola, luego toma el siguiente turno.
+6. Inicia micrófono y puntúa como antes; finaliza. La animación revela el puntaje
+   basado en la señal de voz medida, no un resultado inventado.
+
+VALIDACIÓN REALIZADA
+Pruebas automatizadas de HTTP/relay con buscador simulado, selección y perfiles,
+seguridad, cola, recuperación de vídeo/micrófono, cálculo y revelación simulados.
+Prueba dinámica del script invitado con DOM simulado. No se pudo iniciar Chromium
+en el entorno de desarrollo, por lo que falta validación visual y sonora en
+navegadores físicos, reproducción YouTube, cuotas y despliegue real en Railway.
+La calificación es recreativa: no compara directamente con la melodía original.

@@ -1,6 +1,6 @@
 {
   "name": "havyco-karaoke-relay",
-  "version": "11.2.0",
+  "version": "11.4.0",
   "private": true,
   "description": "HAVYCO Karaoke Party: YouTube, turnos compartidos y puntuación",
   "scripts": {

@@ -5,7 +5,7 @@ const PORT=Number(process.env.PORT)||8080,ROOMS=new Map(),TOKENS=new Map(),RATE=
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MAX_ROOMS=200,ROOM_IDLE=3*3600e3,MAX_AGE=24*3600e3;
 const ENV_KEY=String(process.env.YOUTUBE_API_KEY||'').trim();
 const originAllowed=o=>!o||o==='https://havyco.github.io'||o==='https://havyco-karaoke-production.up.railway.app'||o===process.env.CLIENT_ORIGIN||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)||(process.env.RAILWAY_PUBLIC_DOMAIN&&o==='https://'+process.env.RAILWAY_PUBLIC_DOMAIN);
-const files=new Set(['index.html','pantalla.html','party-v110.css','party-client-v110.js','party-guest-v110.js','party-host-v110.js','vocal-v92.js','contest-v92.js','sound-v92.js','qr-v102.js','aplausos-reales.mp3','icon-192.png','icon-512.png','manifest.webmanifest','sw.js']);
+const files=new Set(['index.html','pantalla.html','party-v111.css','party-client-v111.js','party-guest-v111.js','party-host-v111.js','vocal-v92.js','contest-v92.js','sound-v111.js','score-reveal-v111.js','qr-v102.js','aplausos-reales.mp3','icon-192.png','icon-512.png','manifest.webmanifest','sw.js']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp3':'audio/mpeg','.png':'image/png','.webmanifest':'application/manifest+json'};
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(JSON.stringify(value))}
 function fail(message,status=400){const e=new Error(message);e.status=status;throw e}
@@ -15,16 +15,23 @@ const validKey=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{20,150}$/.test(x);
 function limit(key,max,ms=60000){const now=Date.now();let v=RATE.get(key);if(!v||now-v.start>=ms){v={start:now,n:0,ms};RATE.set(key,v)}if(++v.n>max)fail('Demasiados intentos. Espera un momento.',429)}
 function drop(r){ROOMS.delete(r.code);for(const p of r.people.values())TOKENS.delete(p.token);TOKENS.delete(r.host.token)}
 function cleanup(){const now=Date.now();for(const r of ROOMS.values())if(now-r.last>ROOM_IDLE||now-r.created>MAX_AGE)drop(r);for(const [k,v] of RATE)if(now-v.start>v.ms)RATE.delete(k)}
-function person(r,name,role){const p={id:uuid(),name,role,token:token(),room:r,last:Date.now()};TOKENS.set(p.token,p);if(role==='host')r.host=p;else r.people.set(p.id,p);return p}
+function person(r,name,role){const p={id:uuid(),name,role,token:token(),room:r,last:Date.now(),participants:[name]};TOKENS.set(p.token,p);if(role==='host')r.host=p;else r.people.set(p.id,p);return p}
 function authenticate(data){const p=TOKENS.get(String(data.token||''));if(!p)fail('Sala finalizada o sesión vencida. Escanea el QR nuevamente.',401);p.last=Date.now();p.room.last=p.last;return p}
 function hostOnly(p){if(p.role!=='host')fail('Solo el anfitrión puede realizar esta acción.',403)}
 function itemPublic(x,p){return x?{uid:x.uid,id:x.id,title:x.title,name:x.name,mine:x.owner===p.id,added:x.added}:null}
 function rank(rows){const best=new Map();for(const x of rows){if(!Number.isFinite(x.score))continue;const k=x.name.normalize('NFKC').toLocaleLowerCase('es')+'|'+x.mode,old=best.get(k);if(!old||x.score>old.score)best.set(k,x)}return ['recreativo','exigente'].flatMap(mode=>{const list=[...best.values()].filter(x=>x.mode===mode).sort((a,b)=>b.score-a.score||a.finished-b.finished);return list.slice(0,30).map(x=>({place:list.findIndex(y=>y.score===x.score)+1,name:x.name,score:x.score,mode:x.mode,title:x.title}))})}
-function state(r,p){const now=Date.now();return {code:r.code,role:p.role,name:p.name,queue:r.queue.map(x=>itemPublic(x,p)),current:itemPublic(r.current,p),board:rank(r.history),history:r.history.slice(-30).reverse().map(x=>({name:x.name,title:x.title,score:x.score,mode:x.mode,finished:x.finished})),guests:[...r.people.values()].filter(g=>now-g.last<45000).length,searchReady:!!(r.key||ENV_KEY),stageOnline:now-r.stageAt<12000,stage:r.stage,round:r.round,revision:r.revision}}
+function state(r,p){const now=Date.now();return {code:r.code,role:p.role,name:p.name,participants:[...p.participants],registered:[...r.people.values()].reduce((n,g)=>n+g.participants.length,0)+Math.max(0,r.host.participants.length-1),queue:r.queue.map(x=>itemPublic(x,p)),current:itemPublic(r.current,p),board:rank(r.history),history:r.history.slice(-30).reverse().map(x=>({name:x.name,title:x.title,score:x.score,mode:x.mode,finished:x.finished})),guests:[...r.people.values()].filter(g=>now-g.last<45000).length,searchReady:!!(r.key||ENV_KEY),stageOnline:now-r.stageAt<12000,stage:r.stage,round:r.round,revision:r.revision}}
 function reply(res,r,p,extra={}){return json(res,200,{ok:true,state:state(r,p),...extra})}
 const commands=new Set(['next','play','pause','mic','finish','skip']);
 function changed(r){r.revision++}
-function parseTrack(d,p){const id=txt(d.id,11),title=txt(d.title,160),name=p.role==='host'?txt(d.name,80)||p.name:p.name;if(!validId(d.id)||!title||!name)fail('Vídeo, título o participante no válidos.');return {uid:uuid(),id,title,name,owner:p.id,added:Date.now()}}
+const normName=name=>name.normalize('NFKC').toLocaleLowerCase('es');
+function parseTrack(d,p){
+ const id=txt(d.id,11),title=txt(d.title,160),wanted=txt(d.name,80)||p.name;
+ const name=p.role==='host'?wanted:p.participants.find(n=>normName(n)===normName(wanted));
+ if(!name)fail('Registra primero al cantante en este celular.',400);
+ if(!validId(d.id)||!title)fail('Vídeo o título no válidos.');
+ return {uid:uuid(),id,title,name,owner:p.id,added:Date.now()}
+}
 function decode(s){return String(s||'').replace(/&(?:amp|quot|lt|gt|#39|#x27|apos);/g,x=>({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>','&#39;':"'",'&#x27;':"'",'&apos;':"'"})[x]).slice(0,160)}
 async function search(r,p,query){
  query=txt(query,120);if(query.length<2)fail('Escribe al menos dos caracteres.');const key=r.key||ENV_KEY;if(!validKey(key))fail('El anfitrión aún no ha configurado la búsqueda. Puedes enviar un enlace de YouTube.',503);
@@ -40,7 +47,7 @@ const srv=http.createServer(async(req,res)=>{
   const o=req.headers.origin;if(o&&originAllowed(o)){res.setHeader('Access-Control-Allow-Origin',o);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type')}
   const u=new URL(req.url,'http://localhost'),route=u.pathname;
   if(req.method==='OPTIONS'){res.writeHead(originAllowed(o)?204:403);return res.end()}
-  if(route==='/health')return json(res,200,{ok:true,version:'11.0.0'});
+  if(route==='/health')return json(res,200,{ok:true,version:'11.1.0'});
   if(route.startsWith('/api/party/')){
    if(!originAllowed(o))fail('Origen no permitido',403);if(req.method!=='POST')fail('Método no válido',405);cleanup();const d=await body(req),a=route.slice(11),ip=req.socket.remoteAddress||'unknown';
    if(a==='create'){
@@ -53,17 +60,29 @@ const srv=http.createServer(async(req,res)=>{
    const p=authenticate(d),r=p.room;limit('req:'+p.id,150);
    if(a==='state')return reply(res,r,p);
    if(a==='search')return json(res,200,{ok:true,results:await search(r,p,d.query)});
+   if(a==='register'){
+    const name=txt(d.name,80);if(!name||/[\x00-\x1f\x7f]/.test(name))fail('Escribe un nombre válido.');
+    const existing=p.participants.find(n=>normName(n)===normName(name));
+    if(existing)return reply(res,r,p,{participant:existing});
+    if(p.participants.length>=30)fail('Este celular ya tiene 30 participantes registrados.',409);
+    p.participants.push(name);changed(r);return reply(res,r,p,{participant:name})
+   }
    if(a==='enqueue'){
     const request=txt(d.request,90),dedupe=p.id+'|'+request;if(request&&r.requests.has(dedupe))return reply(res,r,p,{uid:r.requests.get(dedupe)});
-    if(r.queue.length>=80)fail('La lista está llena. Espera un turno.',409);if(p.role==='guest'&&r.queue.filter(x=>x.owner===p.id).length>=5)fail('Tienes cinco canciones pendientes. Espera tu turno.',409);
-    const item=parseTrack(d,p);r.queue.push(item);if(request){r.requests.set(dedupe,item.uid);if(r.requests.size>1000)r.requests.delete(r.requests.keys().next().value)}changed(r);return reply(res,r,p,{uid:item.uid})
+    if(r.queue.length>=80)fail('La lista está llena. Espera un turno.',409);const item=parseTrack(d,p);
+    if(p.role==='guest'){
+     const own=r.queue.filter(x=>x.owner===p.id);
+     if(own.length>=30)fail('Este celular tiene 30 canciones pendientes. Espera un turno.',409);
+     if(own.filter(x=>normName(x.name)===normName(item.name)).length>=5)fail('Este cantante tiene cinco canciones pendientes. Elige otro participante o espera su turno.',409);
+    }
+    r.queue.push(item);if(request){r.requests.set(dedupe,item.uid);if(r.requests.size>1000)r.requests.delete(r.requests.keys().next().value)}changed(r);return reply(res,r,p,{uid:item.uid})
    }
    if(a==='remove'){const i=r.queue.findIndex(x=>x.uid===d.uid);if(i<0)fail('La canción ya no está en espera.',409);if(p.role!=='host'&&r.queue[i].owner!==p.id)fail('Solo puedes retirar tus propias canciones.',403);r.queue.splice(i,1);changed(r);return reply(res,r,p)}
    if(a==='leave'){if(p.role==='host')fail('Usa cerrar sala.',403);r.people.delete(p.id);TOKENS.delete(p.token);return json(res,200,{ok:true})}
    hostOnly(p);
    if(a==='configure'){const key=txt(d.key,150);if(key&&!validKey(key))fail('Clave API inválida.');r.key=key;r.cache.clear();return reply(res,r,p)}
    if(a==='stage'){
-    r.stageAt=Date.now();const s=d.stage||{};r.stage={playing:!!s.playing,ready:!!s.ready,score:Number.isFinite(s.score)?Math.max(0,Math.min(100,Math.round(s.score))):null,mic:['off','waiting','voice','listening','error','saved'].includes(s.mic)?s.mic:'off',level:Number.isFinite(s.level)?Math.max(0,Math.min(100,Math.round(s.level))):0,hint:txt(s.hint,180)};
+    r.stageAt=Date.now();const s=d.stage||{};r.stage={playing:!!s.playing,ready:!!s.ready&&s.mic!=='revealing',score:s.mic!=='revealing'&&Number.isFinite(s.score)?Math.max(0,Math.min(100,Math.round(s.score))):null,mic:['off','waiting','voice','listening','error','saved','revealing'].includes(s.mic)?s.mic:'off',level:Number.isFinite(s.level)?Math.max(0,Math.min(100,Math.round(s.level))):0,hint:txt(s.hint,180)};
     const ack=Number(d.ack)||0;r.commands=r.commands.filter(x=>x.seq>ack&&Date.now()-x.at<20000);return reply(res,r,p,{commands:r.commands})
    }
    if(a==='control'){if(!commands.has(d.action))fail('Acción inválida.');r.commands=r.commands.filter(x=>Date.now()-x.at<20000);if(r.commands.length>=30)fail('Demasiados comandos pendientes',409);if(Date.now()-r.stageAt>12000)fail('La pantalla Mac no está conectada.',409);r.commands.push({seq:++r.commandSeq,action:d.action,at:Date.now()});return reply(res,r,p)}
@@ -86,4 +105,4 @@ const srv=http.createServer(async(req,res)=>{
   const fp=path.join(__dirname,name);if(!fs.existsSync(fp))fail('No encontrado',404);res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':name==='pantalla.html'?'strict-origin-when-cross-origin':'no-referrer'});if(req.method==='HEAD')return res.end();fs.createReadStream(fp).pipe(res)
  }catch(e){if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Error del servicio'});else res.end()}
 });
-srv.listen(PORT,()=>console.log('HAVYCO PARTY V11.0 listening on port '+PORT));setInterval(cleanup,60000).unref();
+srv.listen(PORT,()=>console.log('HAVYCO PARTY V11.1 listening on port '+PORT));setInterval(cleanup,60000).unref();

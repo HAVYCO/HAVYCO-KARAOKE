@@ -1,0 +1,59 @@
+HAVYCO KARAOKE PARTY · V11.1
+MULTIPARTICIPANTES + REVELACIÓN DEL PUNTAJE
+==========================================
+
+Actualización incremental de V11.0. Conserva YouTube, código QR, sala, lista
+de turnos, búsqueda, control privado del anfitrión y clasificación.
+
+INVITADOS
+1. Escanear el QR una sola vez y entrar con un nombre.
+2. En "Buscar karaoke", pulsar "Registrar otro participante".
+3. Escribir el nombre y registrar. Se selecciona automáticamente.
+4. En "¿Quién va a cantar?", elegir el nombre, buscar y añadir la canción.
+5. Repetir con otros cantantes desde ese mismo celular (hasta 30 nombres).
+Cada canción y puntaje conserva el nombre asignado a su turno.
+Los invitados no pueden controlar el escenario ni enviar en nombre de
+participantes registrados exclusivamente en otro celular.
+
+ESCENARIO
+Tomar siguiente, reproducir y pulsar Iniciar puntuación después de anuncios.
+Por defecto, el puntaje se mantiene oculto mientras se canta. Es posible
+activar "Mostrar puntaje durante la actuación" en el escenario.
+Cuando termina el vídeo o se pulsa Finalizar y guardar:
+- Se cierra el micrófono para concluir la medición.
+- Aparecen cifras de suspenso durante aproximadamente 4 segundos.
+- Suena una secuencia original de tonos y una fanfarria.
+- Aparece el puntaje calculado, se anuncia el nombre y los puntos por voz,
+  y se reproducen los aplausos configurados.
+- El resultado real se publica en la sala y se guarda en la clasificación.
+Las cifras de suspenso NO se guardan ni cuentan para el concurso.
+Se requiere señal vocal suficiente: no se fabrica un resultado si no la hay.
+La puntuación es recreativa y analiza la voz, no compara la melodía original.
+Si la voz automática no está disponible o los sonidos están desactivados,
+el puntaje final seguirá visible. Configura la voz en Sonidos y felicitación.
+Es necesario permitir el micrófono y el audio en el navegador del Mac.
+
+INSTALACIÓN (con V11.0 instalada)
+cd ~/Desktop/HAVYCO-KARAOKE
+unzip -o ~/Downloads/HAVYCO_KARAOKE_V11_1_MULTIPARTICIPANTES_Y_PUNTAJE.zip
+node --check server.js && node TEST_PARTY_V11_1.cjs && node TEST_STAGE_V11_1.cjs
+git status --short
+
+Después de comprobar las pruebas:
+git add -- index.html pantalla.html server.js package.json sw.js party-v111.css party-client-v111.js party-host-v111.js party-guest-v111.js sound-v111.js score-reveal-v111.js TEST_PARTY_V11_1.cjs TEST_STAGE_V11_1.cjs LEEME_V11_1.txt
+git commit -m "V11.1 - Multiples cantantes por celular y revelacion del puntaje"
+git push
+
+Tras el despliegue, verificar /health (version 11.1.0) y abrir:
+https://havyco-karaoke-production.up.railway.app/pantalla.html?v=111
+
+Crear nueva sala y escanear su QR: las salas en memoria pueden perderse
+al reiniciar Railway. El historial local del navegador se conserva.
+Si la clave de YouTube se configuró solo en la sala anterior, será necesario
+activarla de nuevo. La variable de entorno YOUTUBE_API_KEY permanece si
+estaba configurada correctamente en Railway.
+
+PRUEBAS: servidor HTTP con búsqueda simulada, 3 celulares/4 cantantes,
+registro, permisos, cola, resultado oculto/revelado, puntuación real,
+secuencia de animación y simulación del micrófono y reproductor.
+Pendiente: reproducción, permisos, sonido y voces en el Mac/iPhones reales.

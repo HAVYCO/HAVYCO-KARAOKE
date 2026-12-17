@@ -1,0 +1,69 @@
+HAVYCO KARAOKE PARTY · V11.2
+RECUPERACIÓN DEL MICRÓFONO SIN PERDER EL PUNTAJE
+================================================
+
+Actualización incremental para V11.1. Mantiene YouTube, QR, registro de
+varios participantes por celular, turnos, clasificación, animación de
+puntaje, voz y aplausos.
+
+CORRECCIÓN
+Antes, al terminar la captura de audio por una desconexión del dispositivo,
+se borraban todas las muestras de voz. Ahora se conservan durante el turno.
+
+Si el navegador detecta que la entrada se desconectó, se suspendió o quedó
+sin enviar audio de forma sostenida:
+- El turno permanece activo y se intenta pausar el vídeo en su posición.
+- El panel muestra la interrupción y conserva las muestras anteriores.
+- Puede seleccionarse otra entrada en Configuración y probar/calibrar.
+- Pulsar Reanudar puntuación; después, Reproducir para seguir en el punto
+  anterior. No se reinicia la canción ni se cambia el modo de puntuación.
+- Alternativamente, usar el botón de micrófono predeterminado y reanudar.
+  Predeterminado significa el que el sistema/navegador tenga configurado;
+  para garantizar el Mac, elegir explícitamente su micrófono interno.
+- La prueba de micrófono no se incorpora al puntaje.
+- Los periodos sin captura no se cuentan como voz analizada.
+- Si el vídeo termina o se pulsa Finalizar y guardar con suficiente señal
+  previa, se revela el puntaje de la parte realmente medida. La pantalla y
+  el teléfono indican si hubo interrupción o recuperación.
+- Si no hubo señal suficiente (5 s de música medida y 2 s de voz tonal),
+  se muestra SIN PUNTAJE con el motivo; no se añade un resultado inventado.
+- Cancelar puntuación descarta la medición solo tras confirmar si hay datos.
+
+La continuidad protege la actuación en la misma pestaña abierta: no guarda
+audio ni recupera datos aún no finalizados si se cierra/recarga la página.
+La detección y recuperación dependen de los eventos y permisos del
+navegador/macOS. El botón de entrada predeterminada requiere interacción.
+
+INSTALAR (Mac con V11.1 instalada)
+cd ~/Desktop/HAVYCO-KARAOKE
+unzip -o ~/Downloads/HAVYCO_KARAOKE_V11_2_MICROFONO_RECUPERACION.zip
+node --check server.js && node TEST_PARTY_V11_2.cjs && node TEST_STAGE_V11_2.cjs
+git status --short
+
+PUBLICAR (tras pruebas correctas)
+git add -- index.html pantalla.html server.js package.json sw.js party-v112.css party-client-v112.js party-host-v112.js party-guest-v112.js vocal-v112.js TEST_PARTY_V11_2.cjs TEST_STAGE_V11_2.cjs LEEME_V11_2.txt
+git commit -m "V11.2 - Recuperacion del microfono sin perder puntuacion"
+git push
+
+Verificar /health (version 11.2.0) y abrir:
+https://havyco-karaoke-production.up.railway.app/pantalla.html?v=112
+Crear nueva sala tras el despliegue; el historial local previo se conserva.
+Si la clave YouTube solo estaba configurada en la sala anterior, activarla
+de nuevo (la variable YOUTUBE_API_KEY en Railway permanece).
+
+PRUEBA REAL
+1. Seleccionar iPhone, calibrar y comenzar puntuación. Cantar varios segundos.
+2. Desconectar el iPhone; esperar advertencia. Verificar que el vídeo se pausa.
+3. Elegir micrófono interno del Mac o predeterminado, reanudar puntuación.
+4. Pulsar Reproducir y cantar; finalizar y comprobar números, voz y aplausos.
+5. Repetir desconectando después de medir suficiente voz y pulsar Finalizar
+   sin recuperar la entrada: el puntaje acumulado debe aparecer.
+6. Repetir con mínima señal: debe indicar SIN PUNTAJE y el motivo.
+
+PRUEBAS AUTOMATIZADAS SUPERADAS
+Servidor/QR/sala/cola/registro, búsquedas simuladas, estados de desconexión
+y puntajes parciales, desconexión inicial y tardía, recuperación sin perder
+muestras, pausa sin reinicio, evento obsoleto, silencio temporal, suspensión,
+fallo de permiso/entrada, cancelación explícita, final automático, revelación
+y llamada al anuncio de voz. Pendiente comprobar Mac/iPhone físico y Railway.
+La calificación es recreativa: no compara con la melodía original.

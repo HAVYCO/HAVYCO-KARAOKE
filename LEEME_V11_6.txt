@@ -1,0 +1,65 @@
+HAVYCO KARAOKE PARTY V11.6 — ESCENARIO DE GALA
+=================================================
+Actualización acumulativa para una instalación funcional V11.4 o V11.5.
+
+NUEVO
+- Escenario original panorámico con tres plataformas físicas ilustradas, luces de
+  plata (izquierda), oro (centro) y bronce (derecha), retratos grandes y placas
+  con nombres/puntos. Cada puesto recibe el foco al ser anunciado; la escena
+  final muestra los tres puestos y confeti. Si existen ambos modos de puntuación,
+  se selecciona el podio de cada modo sin mezclar resultados.
+- La imagen WebP del escenario se sirve y se almacena en caché desde HAVYCO,
+  sin dependencias externas. El móvil conserva una clasificación compacta.
+- Botón dorado "Finalizar y premiar" junto a los controles del reproductor. Solo se
+  habilita si no hay turno activo ni canciones pendientes y existe un puntaje válido.
+  El anfitrión confirma que todos terminaron: no se cierra automáticamente una sala
+  que queda momentáneamente sin solicitudes.
+- Ceremonia a pantalla completa: suspenso original sintetizado, revelación del tercer,
+  segundo y primer lugar, avatares, medallas, pedestales, puntos, voz y aplausos.
+- El podio usa el mejor puntaje de cada nombre por modo en el concurso actual,
+  igual que la clasificación existente. Sin muestra válida no hay puntaje.
+  Los empates comparten puesto y se omiten los siguientes puestos según la
+  clasificación competitiva (1, 2, 2, 4). Si hay menos de tres puestos,
+  los restantes quedan vacíos. Recreativo y exigente se premian por separado.
+- El servidor congela el resultado del concurso y rechaza canciones nuevas hasta
+  que se inicia otro concurso; los invitados ven el podio cuando termina la ceremonia.
+- Puedes saltar la animación ("Ver resultado ahora"), repetir la ceremonia o volver
+  al escenario. Repetir no cambia el puntaje ni agrega actuaciones.
+- La voz de cada puesto utiliza síntesis de voz del dispositivo en español, si está
+  disponible; respeta el interruptor de sonidos y la opción "Sin voz". Los aplausos
+  respetan la configuración existente. Los efectos requieren permiso de reproducción
+  del navegador. Las animaciones respetan la preferencia de movimiento reducido.
+- Se mantienen avatares 3D, QR, turnos múltiples, historial CSV, reemplazo de
+  videos bloqueados, recuperación de micrófono y puntaje de la voz medida.
+
+INSTALAR EN MAC DESDE V11.4 O V11.5
+cd ~/Desktop/HAVYCO-KARAOKE
+unzip -o ~/Downloads/HAVYCO_KARAOKE_V11_6_ESCENARIO_GALA.zip
+node --check server.js
+node TEST_PARTY_V11_6.cjs
+node TEST_STAGE_V11_6.cjs
+node TEST_AVATAR_V11_6.cjs
+node TEST_PODIUM_V11_6.cjs
+git status --short
+
+PUBLICAR DESPUÉS DE LAS PRUEBAS
+git add -- index.html pantalla.html server.js package.json sw.js party-v116.css party-client-v116.js party-host-v116.js party-guest-v116.js sound-v115.js podium-v116.js escenario-premiacion-v116.webp LEEME_V11_6.txt TEST_PARTY_V11_6.cjs TEST_STAGE_V11_6.cjs TEST_AVATAR_V11_6.cjs TEST_PODIUM_V11_6.cjs
+git commit -m "V11.6 - Escenario de gala con avatares y luces"
+git push
+
+No hace falta borrar versiones anteriores. El paquete usa las imágenes y módulos
+existentes de V11.4/V11.2 y los archivos de sonido ya instalados.
+ANTES DE REDESPLEGAR: exporta Historial CSV si hay un concurso activo. Las salas
+funcionan en memoria del servicio; un reinicio o despliegue puede finalizar la sala.
+El historial local del Mac se conserva en el mismo navegador y origen.
+
+DESPUÉS DEL DESPLIEGUE
+https://havyco-karaoke-production.up.railway.app/pantalla.html?v=116
+Verifica que /health diga 11.6.0, crea sala, registra participantes con nombres
+distintos y avatares, canta y guarda puntajes. Finaliza todos los turnos, pulsa
+Finalizar y premiar. No hace falta cerrar la sala ni borrar el historial.
+Cuando quieras continuar: Nuevo concurso mantiene la sala y QR y habilita canciones.
+Todas las pruebas automatizadas fueron aprobadas (incluye estructura de la escena,
+orden de los puestos, avatares y puntuaciones, cambios de modo y recurso WebP); el reproductor, voz y audio real
+del Mac, el diseño en los navegadores físicos, iPhone y el despliegue Railway
+aún deben comprobarse en el entorno de uso.

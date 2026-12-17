@@ -5,7 +5,7 @@ const PORT=Number(process.env.PORT)||8080,ROOMS=new Map(),TOKENS=new Map(),RATE=
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',MAX_ROOMS=200,ROOM_IDLE=3*3600e3,MAX_AGE=24*3600e3;
 const ENV_KEY=String(process.env.YOUTUBE_API_KEY||'').trim();
 const originAllowed=o=>!o||o==='https://havyco.github.io'||o==='https://havyco-karaoke-production.up.railway.app'||o===process.env.CLIENT_ORIGIN||/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)||(process.env.RAILWAY_PUBLIC_DOMAIN&&o==='https://'+process.env.RAILWAY_PUBLIC_DOMAIN);
-const files=new Set(['index.html','pantalla.html','party-v114.css','party-client-v114.js','party-guest-v114.js','party-host-v114.js','vocal-v112.js','contest-v114.js','sound-v111.js','score-reveal-v111.js','qr-v102.js','aplausos-reales.mp3','icon-192.png','icon-512.png','manifest.webmanifest','sw.js','avatar-v114.js',...Array.from({length:16},(_,i)=>'avatar-a'+String(i+1).padStart(2,'0')+'.webp')]);
+const files=new Set(['index.html','pantalla.html','party-v116.css','party-client-v116.js','party-guest-v116.js','party-host-v116.js','vocal-v112.js','contest-v114.js','sound-v115.js','score-reveal-v111.js','qr-v102.js','aplausos-reales.mp3','icon-192.png','icon-512.png','manifest.webmanifest','sw.js','avatar-v114.js','podium-v116.js','escenario-premiacion-v116.webp',...Array.from({length:16},(_,i)=>'avatar-a'+String(i+1).padStart(2,'0')+'.webp')]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 function json(res,status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(JSON.stringify(value))}
 function fail(message,status=400){const e=new Error(message);e.status=status;throw e}
@@ -21,8 +21,14 @@ function person(r,name,role,avatar='a01'){const p={id:uuid(),name,role,token:tok
 function authenticate(data){const p=TOKENS.get(String(data.token||''));if(!p)fail('Sala finalizada o sesión vencida. Escanea el QR nuevamente.',401);p.last=Date.now();p.room.last=p.last;return p}
 function hostOnly(p){if(p.role!=='host')fail('Solo el anfitrión puede realizar esta acción.',403)}
 function itemPublic(x,p){return x?{uid:x.uid,id:x.id,title:x.title,name:x.name,avatar:x.avatar||'a01',mine:x.owner===p.id,added:x.added,attempt:x.attempt||0,problem:x.problem||null}:null}
-function rank(rows){const best=new Map();for(const x of rows){if(!Number.isFinite(x.score))continue;const k=x.name.normalize('NFKC').toLocaleLowerCase('es')+'|'+x.mode,old=best.get(k);if(!old||x.score>old.score)best.set(k,x)}return ['recreativo','exigente'].flatMap(mode=>{const list=[...best.values()].filter(x=>x.mode===mode).sort((a,b)=>b.score-a.score||a.finished-b.finished);return list.slice(0,30).map(x=>({place:list.findIndex(y=>y.score===x.score)+1,name:x.name,avatar:x.avatar||'a01',score:x.score,mode:x.mode,title:x.title}))})}
-function state(r,p){const now=Date.now();return {code:r.code,role:p.role,name:p.name,participants:[...p.participants],avatars:Object.fromEntries(p.avatars),registered:[...r.people.values()].reduce((n,g)=>n+g.participants.length,0)+Math.max(0,r.host.participants.length-1),queue:r.queue.map(x=>itemPublic(x,p)),current:itemPublic(r.current,p),board:rank(r.history),history:r.history.slice(-30).reverse().map(x=>({name:x.name,avatar:x.avatar||'a01',title:x.title,score:x.score,mode:x.mode,reason:x.reason||'',finished:x.finished})),guests:[...r.people.values()].filter(g=>now-g.last<45000).length,searchReady:!!(r.key||ENV_KEY),stageOnline:now-r.stageAt<12000,stage:r.stage,round:r.round,revision:r.revision}}
+function rank(rows,limit=30){const best=new Map();for(const x of rows){if(!Number.isFinite(x.score))continue;const k=x.name.normalize('NFKC').toLocaleLowerCase('es')+'|'+x.mode,old=best.get(k);if(!old||x.score>old.score)best.set(k,x)}return ['recreativo','exigente'].flatMap(mode=>{const list=[...best.values()].filter(x=>x.mode===mode).sort((a,b)=>b.score-a.score||a.finished-b.finished);return list.slice(0,limit).map(x=>({place:list.findIndex(y=>y.score===x.score)+1,name:x.name,avatar:x.avatar||'a01',score:x.score,mode:x.mode,title:x.title}))})}
+function podiumSnapshot(r){
+ const board=rank(r.history,Infinity),groups=['recreativo','exigente'].map(mode=>({mode,places:[1,2,3].map(place=>({place,entries:board.filter(x=>x.mode===mode&&x.place===place)})).filter(x=>x.entries.length)})).filter(g=>g.places.length);
+ if(!groups.length)fail('Todavía no hay actuaciones con puntuación válida.',409);
+ return {round:r.round,published:false,created:Date.now(),groups};
+}
+function publicPodium(r,p){if(!r.podium)return null;return p.role==='host'||r.podium.published?r.podium:{round:r.podium.round,published:false};}
+function state(r,p){const now=Date.now();return {code:r.code,role:p.role,name:p.name,participants:[...p.participants],avatars:Object.fromEntries(p.avatars),registered:[...r.people.values()].reduce((n,g)=>n+g.participants.length,0)+Math.max(0,r.host.participants.length-1),queue:r.queue.map(x=>itemPublic(x,p)),current:itemPublic(r.current,p),board:rank(r.history),history:r.history.slice(-30).reverse().map(x=>({name:x.name,avatar:x.avatar||'a01',title:x.title,score:x.score,mode:x.mode,reason:x.reason||'',finished:x.finished})),guests:[...r.people.values()].filter(g=>now-g.last<45000).length,searchReady:!!(r.key||ENV_KEY),stageOnline:now-r.stageAt<12000,stage:r.stage,podium:publicPodium(r,p),round:r.round,revision:r.revision}}
 function reply(res,r,p,extra={}){return json(res,200,{ok:true,state:state(r,p),...extra})}
 const commands=new Set(['next','play','pause','mic','finish','skip']);
 function changed(r){r.revision++}
@@ -51,12 +57,12 @@ const srv=http.createServer(async(req,res)=>{
   const o=req.headers.origin;if(o&&originAllowed(o)){res.setHeader('Access-Control-Allow-Origin',o);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type')}
   const u=new URL(req.url,'http://localhost'),route=u.pathname;
   if(req.method==='OPTIONS'){res.writeHead(originAllowed(o)?204:403);return res.end()}
-  if(route==='/health')return json(res,200,{ok:true,version:'11.4.0'});
+  if(route==='/health')return json(res,200,{ok:true,version:'11.6.0'});
   if(route.startsWith('/api/party/')){
    if(!originAllowed(o))fail('Origen no permitido',403);if(req.method!=='POST')fail('Método no válido',405);cleanup();const d=await body(req),a=route.slice(11),ip=req.socket.remoteAddress||'unknown';
    if(a==='create'){
     limit('create:'+ip,25);if(ROOMS.size>=MAX_ROOMS)fail('Servicio ocupado',503);let code;do{code=Array.from({length:8},()=>ALPH[crypto.randomInt(ALPH.length)]).join('')}while(ROOMS.has(code));
-    const r={code,created:Date.now(),last:Date.now(),host:null,people:new Map(),queue:[],current:null,history:[],revision:0,round:1,key:'',cache:new Map(),unavailable:new Set(),stageAt:0,stage:{playing:false,ready:false,score:null,mic:'off',level:0},commands:[],commandSeq:0,requests:new Map()};ROOMS.set(code,r);const p=person(r,txt(d.name,80)||'Anfitrión','host');return reply(res,r,p,{token:p.token})
+    const r={code,created:Date.now(),last:Date.now(),host:null,people:new Map(),queue:[],current:null,history:[],podium:null,revision:0,round:1,key:'',cache:new Map(),unavailable:new Set(),stageAt:0,stage:{playing:false,ready:false,score:null,mic:'off',level:0},commands:[],commandSeq:0,requests:new Map()};ROOMS.set(code,r);const p=person(r,txt(d.name,80)||'Anfitrión','host');return reply(res,r,p,{token:p.token})
    }
    if(a==='join'){
     limit('join:'+ip,120);const r=ROOMS.get(txt(d.code,12).toUpperCase().replace(/[\s-]/g,'')),name=txt(d.name,80);if(!r)fail('Código incorrecto o sala finalizada.',404);if(!name)fail('Escribe tu nombre.');if(r.people.size>=100)fail('Sala llena (100 invitados).',409);const p=person(r,name,'guest',avatarInput(d.avatar));return reply(res,r,p,{token:p.token})
@@ -75,6 +81,7 @@ const srv=http.createServer(async(req,res)=>{
     const name=p.participants.find(n=>normName(n)===normName(txt(d.name,80)));if(!name)fail('Solo puedes personalizar cantantes registrados en este celular.',403);if(!avatarId(d.avatar))fail('Avatar no válido.');p.avatars.set(name,d.avatar);for(const q of r.queue)if(q.owner===p.id&&normName(q.name)===normName(name))q.avatar=d.avatar;changed(r);return reply(res,r,p,{participant:name});
    }
    if(a==='enqueue'){
+    if(r.podium)fail('El concurso ha terminado. Espera un nuevo concurso.',409);
     const request=txt(d.request,90),dedupe=p.id+'|'+request;if(request&&r.requests.has(dedupe))return reply(res,r,p,{uid:r.requests.get(dedupe)});
     if(r.queue.length+(r.current?1:0)>=80)fail('La lista está llena. Espera un turno.',409);const item=parseTrack(d,p);if(r.unavailable.has(item.id))fail('Este vídeo ya falló en esta sala. Elige otra versión.',409);
     if(p.role==='guest'){
@@ -123,6 +130,16 @@ const srv=http.createServer(async(req,res)=>{
     const ack=Number(d.ack)||0;r.commands=r.commands.filter(x=>x.seq>ack&&Date.now()-x.at<20000);return reply(res,r,p,{commands:r.commands})
    }
    if(a==='control'){if(!commands.has(d.action))fail('Acción inválida.');r.commands=r.commands.filter(x=>Date.now()-x.at<20000);if(r.commands.length>=30)fail('Demasiados comandos pendientes',409);if(Date.now()-r.stageAt>12000)fail('La pantalla Mac no está conectada.',409);r.commands.push({seq:++r.commandSeq,action:d.action,at:Date.now()});return reply(res,r,p)}
+   if(a==='podium'){
+    if(r.podium)return reply(res,r,p);
+    if(r.current||r.queue.length)fail('Todavía hay canciones pendientes. Finaliza todos los turnos antes de premiar.',409);
+    r.podium=podiumSnapshot(r);r.commands=[];changed(r);return reply(res,r,p)
+   }
+   if(a==='publish-podium'){
+    if(!r.podium||d.round!==r.podium.round)fail('La premiación ya cambió.',409);
+    if(!r.podium.published){r.podium={...r.podium,published:true};changed(r)}
+    return reply(res,r,p)
+   }
    if(a==='next'){
     if(r.current)fail('Finaliza el turno actual primero.',409);if(!r.queue.length)fail('No hay canciones en espera.',409);r.current=r.queue.shift();r.stage=idleStage();r.commands=[];changed(r);return reply(res,r,p)
    }
@@ -132,7 +149,7 @@ const srv=http.createServer(async(req,res)=>{
     const valid=Number.isFinite(d.score),reason=(valid?['partial','recovered','video-partial']:['skip','cancelled','mic-lost','no-start','insufficient','video-unavailable']).includes(d.reason)?d.reason:'';r.history.push({...r.current,score:valid?Math.round(d.score):null,mode:d.mode==='exigente'?'exigente':'recreativo',reason,finished:Date.now()});r.history=r.history.slice(-300);r.current=null;r.stage=idleStage();r.commands=[];changed(r);return reply(res,r,p)
    }
    if(a==='move'){if(d.direction!==-1&&d.direction!==1)fail('Dirección no válida.');const i=r.queue.findIndex(x=>x.uid===d.uid),j=i+(d.direction===-1?-1:1);if(i<0||j<0||j>=r.queue.length)fail('Posición no válida.',409);[r.queue[i],r.queue[j]]=[r.queue[j],r.queue[i]];changed(r);return reply(res,r,p)}
-   if(a==='round'){if(r.current)fail('Finaliza el turno antes de empezar otro concurso.',409);r.history=[];r.round++;changed(r);return reply(res,r,p)}
+   if(a==='round'){if(r.current)fail('Finaliza el turno antes de empezar otro concurso.',409);r.history=[];r.podium=null;r.round++;changed(r);return reply(res,r,p)}
    if(a==='close'){drop(r);return json(res,200,{ok:true})}
    fail('Ruta no válida',404)
   }
@@ -142,4 +159,4 @@ const srv=http.createServer(async(req,res)=>{
   const fp=path.join(__dirname,name);if(!fs.existsSync(fp))fail('No encontrado',404);res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':name==='pantalla.html'?'strict-origin-when-cross-origin':'no-referrer'});if(req.method==='HEAD')return res.end();fs.createReadStream(fp).pipe(res)
  }catch(e){if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Error del servicio'});else res.end()}
 });
-srv.listen(PORT,()=>console.log('HAVYCO PARTY V11.4 listening on port '+PORT));setInterval(cleanup,60000).unref();
+srv.listen(PORT,()=>console.log('HAVYCO PARTY V11.6 listening on port '+PORT));setInterval(cleanup,60000).unref();
